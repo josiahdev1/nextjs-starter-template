@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 
 /**
- * Next-Supabase Enterprise Engine — Autonomous Codebase Scanner & Blueprint Generator
+ * Multi-Stack Codebase Scanner (Read-Only by Default)
  *
- * Purpose:
- * When this engine is placed inside or alongside an existing codebase (Laravel, Django,
- * Express, CRA/Vite, or existing Next.js), this script analyzes the host project and
- * automatically generates customized, project-specific markdown blueprints:
- *   - TARGET_CODEBASE_ASSESSMENT.md (Executive audit of discovered stack, models, routes)
- *   - GENERATED_MIGRATION_BLUEPRINT.md (Project-specific Supabase RLS schema & Server Actions)
- *   - Updates CLAUDE.md and AGENTS.md in the host project with tailored migration instructions
+ * Static analysis only:
+ *   - Never executes target project code.
+ *   - Never makes network calls.
+ *   - Never prints secret values (reports only file paths and hotspot categories).
+ *   - Creates NO files by default (prints summary to stdout).
  *
  * Usage:
- *   node scripts/engine-scanner.cjs [path-to-target-project]
- *   node scripts/engine-scanner.cjs .. (scans parent repository)
+ *   node security-audit/engine-scanner.cjs [path-to-target-project]
+ *   node security-audit/engine-scanner.cjs [path-to-target-project] --generate-blueprint
+ *
+ * Options:
+ *   --generate-blueprint  Opt-in flag to write TARGET_CODEBASE_ASSESSMENT.md and
+ *                         GENERATED_MIGRATION_BLUEPRINT.md into the target directory.
  */
 
 const fs = require("node:fs");
@@ -30,15 +32,18 @@ const color = {
   dim: (text) => (useColor ? `\x1b[2m${text}\x1b[0m` : text),
 };
 
-// 1. Resolve Target Project Directory
-const rawTarget = process.argv[2] || "..";
+// 1. Resolve Target Project Directory & Flags (read-only by default)
+const cliArgs = process.argv.slice(2);
+const generateBlueprint = cliArgs.includes("--generate-blueprint");
+const rawTarget = cliArgs.find((a) => !a.startsWith("-")) || ".";
 const targetDir = path.resolve(process.cwd(), rawTarget);
 
 console.log(color.bold(color.cyan("================================================================================")));
-console.log(color.bold(color.cyan("   NEXT-SUPABASE ENTERPRISE ENGINE — HOST CODEBASE SCANNER")));
+console.log(color.bold(color.cyan("   CODEBASE STACK & HOTSPOT SCANNER (READ-ONLY BY DEFAULT)")));
 console.log(color.bold(color.cyan("================================================================================")));
-console.log(`${color.dim("Engine Location:")} ${__dirname}`);
-console.log(`${color.dim("Target Codebase:")} ${targetDir}`);
+console.log(`${color.dim("Scanner Location:")} ${__dirname}`);
+console.log(`${color.dim("Target Codebase :")} ${targetDir}`);
+console.log(`${color.dim("Mode            :")} ${generateBlueprint ? "Generate Blueprint (--generate-blueprint)" : "Read-Only (stdout only)"}`);
 console.log();
 
 if (!fs.existsSync(targetDir)) {
@@ -53,7 +58,6 @@ const stack = {
   databases: [],
   authMethods: [],
   models: [],
-  routes: [],
   vulnerabilities: [],
 };
 
@@ -85,20 +89,30 @@ if (hasFile("artisan") || hasFile("composer.json")) {
     if (composer.require["laravel/framework"]) stack.frameworks.push("Laravel " + composer.require["laravel/framework"]);
     if (composer.require["symfony/framework-bundle"]) stack.frameworks.push("Symfony");
   } else {
-    stack.frameworks.push("PHP Monolith");
+    stack.frameworks.push("PHP");
   }
 }
 
 // Check Python / Django / Flask / FastAPI
-if (hasFile("manage.py") || hasFile("wsgi.py") || hasFile("requirements.txt") || hasFile("Pipfile")) {
+if (hasFile("manage.py") || hasFile("wsgi.py") || hasFile("requirements.txt") || hasFile("pyproject.toml") || hasFile("Pipfile")) {
   stack.languages.push("Python");
-  const reqs = readTextFile("requirements.txt") || "";
+  const reqs = `${readTextFile("requirements.txt") || ""}\n${readTextFile("pyproject.toml") || ""}`.toLowerCase();
   if (hasFile("manage.py") || reqs.includes("django")) stack.frameworks.push("Django");
   if (reqs.includes("flask")) stack.frameworks.push("Flask");
   if (reqs.includes("fastapi")) stack.frameworks.push("FastAPI");
 }
 
+// Check Flutter
+if (hasFile("pubspec.yaml")) {
+  stack.languages.push("Dart");
+  const pubspec = readTextFile("pubspec.yaml") || "";
+  if (pubspec.includes("flutter:")) stack.frameworks.push("Flutter");
+}
+
 // Check Node.js / JavaScript / TypeScript
+let hasNext = false;
+let hasSupabase = hasFile("supabase/config.toml");
+
 if (hasFile("package.json")) {
   const pkg = readJsonFile("package.json");
   const allDeps = Object.assign({}, pkg?.dependencies, pkg?.devDependencies);
@@ -106,23 +120,35 @@ if (hasFile("package.json")) {
   if (allDeps.typescript) stack.languages.push("TypeScript");
   else stack.languages.push("JavaScript");
 
-  if (allDeps.next) stack.frameworks.push(`Next.js (${allDeps.next})`);
+  if (allDeps.next) {
+    hasNext = true;
+    stack.frameworks.push(`Next.js (${allDeps.next})`);
+  }
+  if (allDeps.vue || allDeps.nuxt) stack.frameworks.push(allDeps.nuxt ? "Nuxt / Vue" : "Vue");
+  if (allDeps.svelte) stack.frameworks.push("Svelte");
   if (allDeps.express) stack.frameworks.push("Express.js");
   if (allDeps.fastify) stack.frameworks.push("Fastify");
   if (allDeps["@nestjs/core"]) stack.frameworks.push("NestJS");
-  if (allDeps.react && !allDeps.next) stack.frameworks.push("React SPA (CRA/Vite)");
+  if (allDeps.expo) stack.frameworks.push("Expo");
+  if (allDeps["react-native"]) stack.frameworks.push("React Native");
+  if (allDeps.react && !allDeps.next && !allDeps["react-native"]) stack.frameworks.push("React");
 
   if (allDeps.prisma || allDeps["@prisma/client"]) stack.databases.push("Prisma ORM");
   if (allDeps.typeorm) stack.databases.push("TypeORM");
   if (allDeps.sequelize) stack.databases.push("Sequelize");
   if (allDeps.mongoose) stack.databases.push("Mongoose (MongoDB)");
-  if (allDeps.drizzle) stack.databases.push("Drizzle ORM");
-  if (allDeps["@supabase/supabase-js"]) stack.databases.push("Supabase Client");
+  if (allDeps["drizzle-orm"] || allDeps.drizzle) stack.databases.push("Drizzle ORM");
+  if (allDeps["@supabase/supabase-js"] || allDeps["@supabase/ssr"]) {
+    hasSupabase = true;
+    stack.databases.push("Supabase");
+  }
 
   if (allDeps["next-auth"]) stack.authMethods.push("NextAuth / Auth.js");
   if (allDeps.passport) stack.authMethods.push("Passport.js");
   if (allDeps["@clerk/nextjs"]) stack.authMethods.push("Clerk");
 }
+
+const isNextSupabaseStack = hasNext && hasSupabase;
 
 // 3. Scan for Entity Models
 console.log(color.bold("Step 1: Discovering Entity Models and Schemas..."));
@@ -147,7 +173,7 @@ function discoverModels() {
             stack.models.push({ name: modelName, file: path.join(mPath, file) });
           }
         }
-      } else if (file === "schema.prisma" || mPath.endsWith(".prisma")) {
+      } else if (path.basename(mPath) === "schema.prisma" || mPath.endsWith(".prisma")) {
         const content = readTextFile(mPath) || "";
         const matches = content.matchAll(/model\s+(\w+)\s+\{/g);
         for (const match of matches) {
@@ -161,11 +187,11 @@ function discoverModels() {
 discoverModels();
 console.log(`  ${color.green("✔")} Discovered ${stack.models.length} entity models in target.`);
 
-// 4. Scan for Security Debt and Legacy Hotspots
-console.log(color.bold("Step 2: Auditing Host Security Posture & Vulnerability Hotspots..."));
+// 4. Scan for Security Hotspots (static, never prints secret values)
+console.log(color.bold("Step 2: Scanning Static Security Hotspots..."));
 
 function auditHotspots() {
-  const walkDirs = ["app", "src", "routes", "controllers", "pages"];
+  const walkDirs = ["app", "src", "routes", "controllers", "pages", "components"];
   let checkedFiles = 0;
 
   function walk(current) {
@@ -174,43 +200,34 @@ function auditHotspots() {
     for (const entry of entries) {
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) {
-        if (!["node_modules", ".git", ".next", "vendor"].includes(entry.name)) {
+        if (!["node_modules", ".git", ".next", "vendor", "dist", "build"].includes(entry.name)) {
           walk(full);
         }
       } else if (entry.isFile() && /\.(tsx?|jsx?|php|py)$/i.test(entry.name)) {
         checkedFiles++;
         try {
           const content = fs.readFileSync(full, "utf8");
-          const rel = path.relative(targetDir, full);
+          const rel = path.relative(targetDir, full).replace(/\\/g, "/");
 
-          // Check raw unparameterized SQL
           if (/(DB::raw|cursor\.execute|sequelize\.query|queryRawUnsafe)\s*\(/i.test(content)) {
             stack.vulnerabilities.push({
               type: "Potential Unsafe Raw SQL",
               file: rel,
-              description: "Direct SQL string execution detected without parameter binding.",
+              description: "Direct SQL execution call detected; verify query parameterization.",
+              remediation: "Use parameterized queries or typed query builders instead of string interpolation.",
             });
           }
 
-          // Check full-screen loading spinners
-          if (/(animate-spin.*Loading|<Spinner\s+size="full"|LoadingScreen)/i.test(content)) {
+          if (content.includes("SUPABASE_SERVICE_ROLE_KEY") && (rel.includes("components/") || rel.startsWith("app/") || rel.startsWith("src/app/"))) {
             stack.vulnerabilities.push({
-              type: "Cumulative Layout Shift (CLS) Blocker",
+              type: "Service-Role Key Quarantine Candidate",
               file: rel,
-              description: "Full-screen loading spinner detected. Must be replaced with structural zero-CLS skeletons.",
-            });
-          }
-
-          // Check leaked secret keys
-          if (content.includes("SUPABASE_SERVICE_ROLE_KEY") && (rel.includes("components") || rel.includes("app/"))) {
-            stack.vulnerabilities.push({
-              type: "Quarantine Violation",
-              file: rel,
-              description: "SUPABASE_SERVICE_ROLE_KEY detected in client/application directory.",
+              description: "Reference to SUPABASE_SERVICE_ROLE_KEY detected in app/component code; verify it is strictly server-only.",
+              remediation: "Move service-role usage into a dedicated server-only module (import 'server-only') and verify it is never bundled to clients.",
             });
           }
         } catch {
-          // Ignore
+          // Ignore unreadable files
         }
       }
     }
@@ -219,236 +236,85 @@ function auditHotspots() {
   for (const d of walkDirs) {
     walk(path.join(targetDir, d));
   }
-  console.log(`  ${color.green("✔")} Analyzed ${checkedFiles} files across host directories.`);
+  console.log(`  ${color.green("✔")} Analyzed ${checkedFiles} files across source directories.`);
 }
 
 auditHotspots();
 
-// 5. Generate Project-Tailored Markdown Artifacts
-console.log(color.bold("Step 3: Generating Project-Specific Assessment & Migration Blueprints..."));
+// 5. Output Summary (Read-Only Default)
+console.log();
+console.log(color.bold("Summary (Read-Only):"));
+console.log(`  ${color.dim("Languages  :")} ${stack.languages.join(", ") || "Unknown"}`);
+console.log(`  ${color.dim("Frameworks :")} ${stack.frameworks.join(", ") || "Unknown"}`);
+console.log(`  ${color.dim("Databases  :")} ${stack.databases.join(", ") || "None detected"}`);
+console.log(`  ${color.dim("Auth       :")} ${stack.authMethods.join(", ") || "None detected"}`);
+console.log(`  ${color.dim("Models     :")} ${stack.models.length}`);
+console.log(`  ${color.dim("Hotspots   :")} ${stack.vulnerabilities.length}`);
+
+if (stack.vulnerabilities.length > 0) {
+  console.log();
+  console.log(color.bold("Candidate Hotspots (verify in source before confirming):"));
+  stack.vulnerabilities.forEach((v, i) => {
+    console.log(`  ${i + 1}. [${v.type}] ${v.file} — ${v.description}`);
+  });
+}
+
+if (!generateBlueprint) {
+  console.log();
+  console.log(color.dim("Read-only mode (default): no files were written. Pass --generate-blueprint to emit assessment markdown files."));
+  process.exit(0);
+}
+
+// 6. Optional Opt-In Blueprint Generation (--generate-blueprint)
+console.log();
+console.log(color.bold("Step 3: Generating Opt-In Assessment Markdown (--generate-blueprint)..."));
 
 const assessmentPath = path.join(targetDir, "TARGET_CODEBASE_ASSESSMENT.md");
-const blueprintPath = path.join(targetDir, "GENERATED_MIGRATION_BLUEPRINT.md");
-
-const assessmentContent = `# Target Codebase Assessment & Architectural Audit
-## Generated autonomously by next-supabase-enterprise-engine
-
----
+const assessmentContent = `# Target Codebase Assessment
 
 ## 1. Discovered Stack Profile
 
-- **Primary Languages**: ${stack.languages.join(", ") || "Unknown / Monolithic"}
-- **Detected Frameworks**: ${stack.frameworks.join(", ") || "Legacy Monolith"}
-- **Database / ORM**: ${stack.databases.join(", ") || "Relational SQL (Direct ORM)"}
-- **Authentication**: ${stack.authMethods.join(", ") || "Session Cookies / JWT"}
+- **Primary Languages**: ${stack.languages.join(", ") || "Unknown"}
+- **Detected Frameworks**: ${stack.frameworks.join(", ") || "Unknown"}
+- **Database / ORM**: ${stack.databases.join(", ") || "None detected"}
+- **Authentication**: ${stack.authMethods.join(", ") || "None detected"}
 - **Total Entity Models Discovered**: ${stack.models.length}
-- **Security Hotspots Identified**: ${stack.vulnerabilities.length}
-
----
+- **Candidate Hotspots Identified**: ${stack.vulnerabilities.length}
 
 ## 2. Discovered Entity Models
 
-| Entity Name | Source Model File | Recommended Supabase Table | Multi-Tenant Key |
-| :--- | :--- | :--- | :--- |
-${stack.models.map((m) => `| **${m.name}** | \`${m.file}\` | \`public.${m.name.toLowerCase()}s\` | \`tenant_id UUID NOT NULL\` |`).join("\n") || "| *No discrete models detected* | - | - | - |"}
+| Entity Name | Source Model File |
+| :--- | :--- |
+${stack.models.map((m) => `| **${m.name}** | \`${m.file}\` |`).join("\n") || "| *No discrete models detected* | - |"}
 
----
+## 3. Candidate Security Hotspots
 
-## 3. Discovered Security & Architectural Debt
-
-${stack.vulnerabilities.length === 0 ? "✅ *No immediate high-risk raw SQL or key quarantine violations detected in scanned files.*" : ""}
+${stack.vulnerabilities.length === 0 ? "No raw SQL or service-role quarantine candidates detected in scanned files." : ""}
 ${stack.vulnerabilities.map((v, i) => `### ${i + 1}. ${v.type}
 - **Location**: \`${v.file}\`
-- **Issue**: ${v.description}
-- **Enterprise Engine Remediation**: Migrate to typed Supabase domain repository with Row-Level Security policies.
+- **Observation**: ${v.description}
+- **Suggested Check**: ${v.remediation}
 `).join("\n")}
-
----
-
-## 4. Next Action Directive for AI Agents & Developers
-
-Execute the migration blueprint defined in \`GENERATED_MIGRATION_BLUEPRINT.md\`:
-1. Initialize Supabase PostgreSQL 16 schema with mandatory RLS on all ${stack.models.length} tables.
-2. Generate modular Next.js domain modules under \`modules/[feature]/\`.
-3. Replace all full-screen blocking loaders with Zero-CLS skeletons (\`SkeletonTable\`, \`SkeletonCard\`).
-4. Validate compliance using:
-   \`\`\`bash
-   npm run audit
-   \`\`\`
 `;
 
 fs.writeFileSync(assessmentPath, assessmentContent, "utf8");
 console.log(`  ${color.green("✔")} Created ${color.bold(path.relative(process.cwd(), assessmentPath))}`);
 
-// Generate Project-Specific Migration Blueprint
-const blueprintContent = `# Generated Migration & Modernization Blueprint
-## Tailored for Discovered Entities: ${stack.models.map((m) => m.name).slice(0, 5).join(", ")}${stack.models.length > 5 ? "..." : ""}
+if (isNextSupabaseStack) {
+  const blueprintPath = path.join(targetDir, "GENERATED_MIGRATION_BLUEPRINT.md");
+  const blueprintContent = `# Next.js + Supabase RLS & Migration Reference
 
----
+Generated because both **Next.js** and **Supabase** were detected in this repository.
 
-## 1. Automated Supabase Migration DDL
+## Discovered Entities
+${stack.models.map((m) => `- \`${m.name}\` (\`${m.file}\`)`).join("\n") || "- None discovered automatically."}
 
-Below is the generated PostgreSQL 16 DDL for the discovered models, pre-configured with 100% Row-Level Security, tenant isolation, compound indexes, and default-deny policies.
-
-\`\`\`sql
--- Generated by next-supabase-enterprise-engine
--- Run via: supabase migration new init_${(stack.models[0]?.name || "core").toLowerCase()}_schema
-
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
-${stack.models.map((m) => {
-  const tbl = `${m.name.toLowerCase()}s`;
-  return `-- ============================================================================
--- Table: public.${tbl}
--- ============================================================================
-CREATE TABLE IF NOT EXISTS public.${tbl} (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    tenant_id UUID NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
-    created_by UUID NOT NULL REFERENCES auth.users(id),
-    name TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'active',
-    metadata JSONB DEFAULT '{}'::jsonb,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
-);
-
--- Compound Index for multi-tenant chronological querying
-CREATE INDEX IF NOT EXISTS idx_${tbl}_tenant_created 
-ON public.${tbl} (tenant_id, created_at DESC);
-
--- Enable Mandatory Row-Level Security
-ALTER TABLE public.${tbl} ENABLE ROW LEVEL SECURITY;
-
--- Restrictive Default-Deny Filter
-CREATE POLICY "deny_unauthenticated_${tbl}"
-ON public.${tbl}
-AS RESTRICTIVE
-FOR ALL
-TO public
-USING (auth.role() = 'authenticated');
-
--- Strict Tenant Isolation Policies
-CREATE POLICY "tenant_select_${tbl}"
-ON public.${tbl}
-FOR SELECT
-TO authenticated
-USING (tenant_id = (auth.jwt() ->> 'tenant_id')::uuid);
-
-CREATE POLICY "tenant_insert_${tbl}"
-ON public.${tbl}
-FOR INSERT
-TO authenticated
-WITH CHECK (
-    tenant_id = (auth.jwt() ->> 'tenant_id')::uuid
-    AND created_by = auth.uid()
-);
-
-CREATE POLICY "tenant_update_${tbl}"
-ON public.${tbl}
-FOR UPDATE
-TO authenticated
-USING (tenant_id = (auth.jwt() ->> 'tenant_id')::uuid)
-WITH CHECK (tenant_id = (auth.jwt() ->> 'tenant_id')::uuid);
-
-CREATE POLICY "tenant_delete_${tbl}"
-ON public.${tbl}
-FOR DELETE
-TO authenticated
-USING (tenant_id = (auth.jwt() ->> 'tenant_id')::uuid);
+## Notes
+- Enable Row-Level Security (\`ALTER TABLE ... ENABLE ROW LEVEL SECURITY;\`) on every exposed table with explicit \`USING\` and \`WITH CHECK\` policies.
+- Write migration files locally via \`supabase migration new <name>\`; never apply migrations directly against a live database without review.
 `;
-}).join("\n\n") || "-- No models found to generate DDL"}
-\`\`\`
-
----
-
-## 2. Server Action Scaffolding
-
-For each discovered model, scaffold domain Server Actions under \`modules/[feature]/actions/\`:
-
-\`\`\`typescript
-"use server";
-
-import { z } from "zod";
-import { revalidateTag } from "next/cache";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { verifyTurnstileToken } from "@/lib/security/turnstile";
-
-const EntitySchema = z.object({
-  name: z.string().min(2).max(100),
-  turnstileToken: z.string().min(1, "Bot challenge verification required."),
-});
-
-export async function createEntityAction(formData: FormData) {
-  const parsed = EntitySchema.safeParse({
-    name: formData.get("name"),
-    turnstileToken: formData.get("turnstileToken"),
-  });
-
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed" };
-  }
-
-  // Verify Cloudflare Turnstile token
-  const isHuman = await verifyTurnstileToken(parsed.data.turnstileToken);
-  if (!isHuman) return { success: false, error: "Bot verification failed" };
-
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Unauthorized" };
-
-  const tenantId = user.app_metadata.tenant_id;
-
-  const { data, error } = await supabase
-    .from("${(stack.models[0]?.name || "entity").toLowerCase()}s")
-    .insert({
-      tenant_id: tenantId,
-      created_by: user.id,
-      name: parsed.data.name,
-    })
-    .select("id")
-    .single();
-
-  if (error) return { success: false, error: error.message };
-
-  revalidateTag(\`tenant-\${tenantId}-entities\`);
-  return { success: true, data };
+  fs.writeFileSync(blueprintPath, blueprintContent, "utf8");
+  console.log(`  ${color.green("✔")} Created ${color.bold(path.relative(process.cwd(), blueprintPath))}`);
+} else {
+  console.log(`  ${color.dim("ℹ")} Skipped Next.js + Supabase blueprint (detected stack is not Next.js + Supabase).`);
 }
-\`\`\`
-
----
-
-## 3. UI/UX Streaming Skeletons & Suspense
-
-Mount React Suspense with Zero-CLS skeletons matching table dimensions:
-
-\`\`\`tsx
-import { Suspense } from "react";
-import { SkeletonTable } from "@/components/skeletons/skeleton-table";
-import { PageHeader } from "@/components/common/page-header";
-
-export default function EntityPage() {
-  return (
-    <div className="container p-6 space-y-6">
-      <PageHeader title="Management" description="Modernized via next-supabase-enterprise-engine." />
-      <Suspense fallback={<SkeletonTable rows={8} columns={4} />}>
-        {/* Async RSC Data Table */}
-      </Suspense>
-    </div>
-  );
-}
-\`\`\`
-`;
-
-fs.writeFileSync(blueprintPath, blueprintContent, "utf8");
-console.log(`  ${color.green("✔")} Created ${color.bold(path.relative(process.cwd(), blueprintPath))}`);
-
-console.log();
-console.log(color.bold(color.green("================================================================================")));
-console.log(color.bold(color.green("   ANALYSIS & BLUEPRINT GENERATION COMPLETE!")));
-console.log(color.bold(color.green("================================================================================")));
-console.log(`Review the generated blueprints in the host project:`);
-console.log(`  1. ${color.bold(assessmentPath)}`);
-console.log(`  2. ${color.bold(blueprintPath)}`);
-console.log();
-console.log(`To run audit verification:`);
-console.log(`  ${color.bold("npm run audit")}`);

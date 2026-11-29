@@ -41,3 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local security & UI/UX audit reports (Run A / Run B)
+docs/reports/
+
+

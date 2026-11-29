@@ -1,8 +1,9 @@
 ---
 name: supabase
-description: "Use when doing ANY task involving Supabase. Triggers: Supabase products (Database, Auth, Edge Functions, Realtime, Storage, Vectors, Cron, Queues); client libraries and SSR integrations (supabase-js, @supabase/ssr) in Next.js, React, SvelteKit, Astro, Remix; auth issues (login, logout, sessions, JWT, cookies, getSession, getUser, getClaims, RLS); Supabase CLI or MCP server; schema changes, migrations, declarative schemas, security audits, Postgres extensions (pg_graphql, pg_cron, pg_vector); debugging and troubleshooting errors or unexpected behavior on Supabase projects (HTTP errors, Postgres errors, RLS surprises, permission denied, schema cache issues, timeouts, Edge Function crashes, Realtime drops, Storage failures) and reading or querying logs (Logs Explorer, ClickHouse)."
+description: "Supabase platform guidance for Auth, Storage, Edge Functions, CLI, MCP server, migrations, and troubleshooting Supabase errors. Use for Supabase platform setup, auth/cookie sessions, Storage policies, or Supabase debugging."
 metadata:
   author: supabase
+  upstream: "https://github.com/supabase/agent-skills"
   version: "0.1.2"
 ---
 
@@ -153,3 +154,11 @@ When you get an error on a Supabase-related request, for example an error code f
 
 - **Skill Feedback** → [references/skill-feedback.md](references/skill-feedback.md)
   **MUST read when** the user reports that this skill gave incorrect guidance or is missing information.
+
+## Related Skills
+
+- Master Router: [../SKILL.md](../SKILL.md)
+- Postgres Indexing, RLS Performance & Connections: [../supabase-postgres-best-practices/SKILL.md](../supabase-postgres-best-practices/SKILL.md)
+- Supabase Realtime & SSR Helpers: [../supabase-realtime-data/SKILL.md](../supabase-realtime-data/SKILL.md)
+- Next.js Full-Stack Engineering Standards: [../engineering-skills/SKILL.md](../engineering-skills/SKILL.md)
+- Defensive Security Audit Pipeline: [../security-audit/SKILL.md](../security-audit/SKILL.md)

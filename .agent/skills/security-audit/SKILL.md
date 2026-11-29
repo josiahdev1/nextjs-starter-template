@@ -190,3 +190,67 @@ Do not end the run before one of exactly two terminal states: (a) all Phase 6 ar
 8. Re-reporting carried same-source prior confirmed records or using them as exemplars that anchor the hunt.
 9. Assigning severity to `needs_validation` records.
 10. Writing the report before independent verification or letting prose and JSON disagree.
+
+## Next.js + Supabase Companions & Automation
+
+> **Upstream Attribution:** Based on and synced with **Cloudflare** ([`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill)), extended with local multi-stack website/system safety checks and automation.
+
+### Website & Full-System Safety Coverage
+When auditing any web, mobile, or API codebase, systematically verify and harden these trust boundaries directly from source code (never hardcode synthetic targets):
+- **Auth, Sessions, OTPs & Rate Limiting**: Server-side identity verification on every protected route/action, OTP expiry/attempt throttling, `HttpOnly`/`Secure`/`SameSite` cookie flags, CSRF/origin validation, and brute-force/abuse rate limiting.
+- **Access Control & Mass Assignment**: Object-level (IDOR/BOLA) and tenant-level authorization on every read/write, RBAC enforced from trusted server/DB claims (never editable user metadata), and strict schema allowlisting to prevent mass assignment.
+- **Injection & XSS**: Parameterized SQL/NoSQL queries, safe command/template execution, and elimination of unsafe `dangerouslySetInnerHTML`, raw SVG/HTML rendering, or unsanitized CSV/PDF export injection.
+- **SSRF, Open Redirects & Client Exposure**: Outbound URL validation against private/metadata IPs, relative-path allowlisting for `next`/`redirectTo` parameters, and zero server secrets or `.env` values leaked into client/mobile bundles.
+- **Headers, CORS, Errors & Dependencies**: Strict CSP/HSTS/`X-Frame-Options`/`X-Content-Type-Options`/`Referrer-Policy`, explicit CORS origin allowlists (never `*` with credentials), sanitized client error responses (no stack traces or raw SQL errors), and dependency advisory/lockfile checks.
+- **Conditional Supabase Security Checks** *(auto-enabled whenever Supabase is detected)*: RLS enabled on every exposed table with strict `USING` and `WITH CHECK` policies, no overly permissive `USING (true)` rules, `SUPABASE_SERVICE_ROLE_KEY` quarantined from client bundles, `SECURITY INVOKER` views/functions, and authorized Storage/Realtime channel filters.
+
+### Finding Template (Required for `docs/reports/FINDINGS-DETAIL.md`)
+Every reported finding must use this structured template aligned with [report-schema.json](report-schema.json) (`verdict` is strictly `confirmed`, `needs_validation`, or `rejected`):
+
+```markdown
+### [<fingerprint>] <title>
+- **Verdict (`verdict`):** `confirmed` | `needs_validation` | `rejected`
+- **Severity (`severity.overall_severity`):** `critical` | `high` | `medium` | `low` | `informational` *(confirmed only — omit for `needs_validation` and `rejected`)*
+- **Confidence (`confidence.score`):** `high` | `medium` | `low` *(confirmed only)*
+- **Affected Location (`trace` / `evidence`):** `<relative/path/to/file.ext>:<line>`
+- **Root Cause (`root_cause` / `claimed_root_cause`):** <concise source-grounded root cause>
+- **Evidence Snippet (Redacted):**
+  ```text
+  <minimal source snippet; redact any secret values to prefix + ...[REDACTED]>
+  ```
+- **Preconditions (`conditions`):** <required principal, state, or configuration>
+- **Exploit Scenario (`execution`):** <concrete step-by-step path from untrusted input to boundary violation and observed result>
+- **Suggested Fix (`remediation.strategy`):** <smallest effective source change at the last trusted decision point>
+- **Blockers / Validation Plan (`blockers`, `validation_plan`):** *(required for `needs_validation` only)*
+- **Rejection Reason (`reason`):** *(required for `rejected` only)*
+- **Fix Verification (Regression Test):** `<path/to/test-file>` — <test case added or updated once fixed>
+```
+
+### False-Positive Checklist (Run Before Marking `confirmed`)
+Before elevating any candidate to `confirmed`, verify all three checks:
+1. **Reachability:** Is the vulnerable sink actually reachable from an untrusted entrypoint (route, Server Action, webhook, deep link, public RPC)?
+2. **Upstream Controls:** Is there upstream validation, sanitization, auth/RBAC middleware, or Postgres RLS that already blocks the exploit path?
+3. **Production Scope:** Is the code test-only, fixture/seed-only, example/docs code, or dead/unreachable code?
+
+### Fix Verification & Scanner Safety
+- **Regression Test Required:** For every fixed confirmed finding, add or update a focused regression test proving the boundary holds, and record the test path/name in `docs/reports/REPORT.md` and `docs/reports/FINDINGS-DETAIL.md`.
+- **Read-Only Scanner Guarantee:** `security-audit/audit-all.cjs` and `security-audit/engine-scanner.cjs` never execute target project code, never make network calls, and never print secret values. Always skim `.cjs` scripts before running them. `engine-scanner.cjs` is **read-only by default** (`node security-audit/engine-scanner.cjs <target-dir>` writes no files unless `--generate-blueprint` is explicitly passed).
+
+### Canonical Report Location & Naming Scheme
+- **Output Directory:** `docs/reports/` inside the target repository **only when selected by the user**. Before writing any file there, add `docs/reports/` to the **target project's** `.gitignore` and verify it is ignored (`git check-ignore docs/reports/`), satisfying upstream's write-isolation rule. Otherwise default to an external path (`~/security-audit-skill/<repo-name>/run-<N>`).
+- **Canonical Filenames (aligned with upstream Phase 6):**
+  - `docs/reports/REPORT.md` (executive summary, starting with `## Detected Stack`)
+  - `docs/reports/FINDINGS-DETAIL.md` (per-finding evidence and fixes)
+  - `docs/reports/NEEDS-VALIDATION.md` (unverified hypotheses, never assigned severity)
+  - `docs/reports/findings.json` and `docs/reports/coverage-ledger.json` (validated via `validate-findings.cjs` and `validate-coverage-ledger.cjs`)
+  - `docs/reports/UI_UX_AUDIT_REPORT.md` (separate report-only UI/UX audit; see [../frontend-design/SKILL.md](../frontend-design/SKILL.md))
+
+### Companion Skills & Automation
+- Master Router: [../SKILL.md](../SKILL.md)
+- Universal Engineering & App/Edge Boundaries: [../engineering-skills/SKILL.md](../engineering-skills/SKILL.md)
+- Multi-Stack Web & Backend Engineering: [../web-backend-engineering/SKILL.md](../web-backend-engineering/SKILL.md)
+- Mobile Security, Storage & Deep Links: [../mobile-engineering/SKILL.md](../mobile-engineering/SKILL.md)
+- Supabase Auth, RLS & Storage Security Checklist *(when Supabase is used)*: [../supabase/SKILL.md](../supabase/SKILL.md)
+- Postgres RLS Performance, Privileges & Indexing *(when Supabase/Postgres is used)*: [../supabase-postgres-best-practices/SKILL.md](../supabase-postgres-best-practices/SKILL.md)
+- Authorized Realtime Channels & SSR Helpers *(when Supabase Realtime is used)*: [../supabase-realtime-data/SKILL.md](../supabase-realtime-data/SKILL.md)
+- Automated Validation & Scanners: `node security-audit/audit-all.cjs` (runs internal regression tests, `SUPABASE_SERVICE_ROLE_KEY` quarantine scan, `validate-findings.cjs`, and `validate-coverage-ledger.cjs`) and `node security-audit/engine-scanner.cjs <target-dir>`.
