@@ -196,20 +196,25 @@ For any ticket that changes UI or behavior, run Playwright against the live app 
 
 ## Agent Skills Router & Conflict Rules (`.agent/skills/`)
 
-> **On-Demand Only**: Do **NOT** auto-read these skills on every ticket. Consult the matching `SKILL.md` only when explicitly requested by the user or when debugging a complex/unfamiliar issue in that domain.
+> **On-Demand Only**: Do **NOT** auto-read these skills on every ticket. Consult [`.agent/skills/SKILL.md`](./.agent/skills/SKILL.md) (master orchestrator) or the matching `SKILL.md` only when explicitly requested by the user or when debugging a complex/unfamiliar issue in that domain.
 
-Skills live in `.agent/skills/<name>/SKILL.md` and are the **source of truth** for their topic. This section only says **which skill to read** and **how to settle conflicts**. It intentionally does not repeat skill content, so never copy skill rules into this file.
+Skills live in `.agent/skills/` (mirrored to `.claude/skills` via symlink) and are synced from `https://github.com/josiahdev1/skills` via `npm run skills:sync` (and weekly via `.github/workflows/update-skills.yml`). Starter-specific conventions are preserved in [`.agent/skills/NEXTJS_STARTER_OVERRIDES.md`](./.agent/skills/NEXTJS_STARTER_OVERRIDES.md) and this `AGENTS.md`. Local audit reports (`docs/reports/`) are git-ignored.
 
 ### 1. Which skill to read (when needed on demand)
 
-| Skill                              | Read it on demand for                                                                                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend-design`                  | Complex `.tsx` UI components, layouts, card grids, forms, or dashboards (`shadcn/ui` First Rule)                                                     |
-| `supabase`                         | Complex Supabase tasks: Auth, RLS, Storage, Realtime, Edge Functions, migrations, CLI, MCP, debugging                                                |
-| `supabase-postgres-best-practices` | Complex Postgres design: tables, types, migrations, indexes, RLS policies, functions, triggers, queries, slow-query diagnosis                        |
-| `supabase-realtime-data`           | Building live-update features (Realtime subscriptions, live dashboards, presence). **Patterns only** (see 3.5)                                       |
-| `security-audit`                   | Security questions, reviews of auth, RLS, API routes, uploads, secrets, dependencies, or any request to audit or pen-test                            |
-| `engineering-skills`               | Architecture (RSC, Server Actions, Route Handlers), data modeling, caching, background jobs, CI/CD and deployment, performance, testing, code review |
+| Skill                              | Read it on demand for                                                                                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SKILL.md` (root orchestrator)     | Master router across all bundled skills, Run A / Run B audit workflows, and multi-domain tasks (alongside `.agent/rules/ticket-workflow.md` & `/ticket`) |
+| `frontend-design`                  | Complex `.tsx` UI components, layouts, card grids, forms, or dashboards (`shadcn/ui` First Rule)                                                         |
+| `engineering-skills`               | Architecture (RSC, Server Actions, Route Handlers), data modeling, caching, background jobs, CI/CD and deployment, performance, testing, code review     |
+| `web-backend-engineering`          | REST/GraphQL/RPC API design, auth, rate limiting, queues, observability, and backend reliability                                                         |
+| `mobile-engineering`               | Cross-platform mobile UX, offline sync, native performance, and release engineering (if adding mobile clients)                                           |
+| `supabase`                         | Complex Supabase tasks: Auth, RLS, Storage, Realtime, Edge Functions, migrations, CLI, MCP, debugging                                                    |
+| `supabase-postgres-best-practices` | Complex Postgres design: tables, types, migrations, indexes, RLS policies, functions, triggers, queries, slow-query diagnosis                            |
+| `supabase-realtime-data`           | Building live-update features (Realtime subscriptions, live dashboards, presence). **Patterns only** (see 3.5)                                           |
+| `security-audit`                   | Security questions, reviews of auth, RLS, API routes, uploads, secrets, dependencies, or any request to audit or pen-test                                |
+| `github-writing-templates`         | High-signal GitHub PR descriptions, issue templates, release notes, and changelogs                                                                       |
+| `github-stacked-prs`               | Splitting large changes into clean, reviewable stacked pull requests                                                                                     |
 
 - Read only the relevant `SKILL.md` and the specific reference file it points to. Do not bulk-read an entire skill folder.
 - In `5. Notes & Dependencies` of the active ticket, list any skills read (or `None`).

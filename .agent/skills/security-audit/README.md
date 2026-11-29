@@ -11,7 +11,7 @@
 
 This repository unites two complementary engineering toolkits:
 1. **The Defensive Security Audit Toolkit**: An exhaustive, source-grounded vulnerability hunting and verification framework covering 14 critical threat domains, JSON schema validation, and deterministic coverage ledgers.
-2. **The Next.js + Supabase Enterprise Engine (`templates/next-supabase-enterprise-engine/`)**: A production-grade architecture standard and boilerplate featuring 100% Row-Level Security (RLS), Cloudflare perimeter defenses, Zero-CLS skeleton loaders, and legacy migration protocols.
+2. **The Next.js + Supabase Enterprise Engine (`../examples/next-supabase-enterprise-engine/`)**: A production-grade architecture standard and boilerplate featuring 100% Row-Level Security (RLS), Cloudflare perimeter defenses, Zero-CLS skeleton loaders, and legacy migration protocols.
 
 ---
 
@@ -69,18 +69,18 @@ The root directory contains 14 domain-specific security audit handbooks used dur
 
 ## 4. Next.js + Supabase Enterprise Engine
 
-Located in [templates/next-supabase-enterprise-engine/](templates/next-supabase-enterprise-engine/):
+Located in [../examples/next-supabase-enterprise-engine/](../examples/next-supabase-enterprise-engine/):
 
-* [01_SYSTEM_ARCHITECTURE_AND_DESIGN.md](templates/next-supabase-enterprise-engine/01_SYSTEM_ARCHITECTURE_AND_DESIGN.md) – Traffic flow, modular directory structure, and client factories.
-* [02_SUPABASE_DATABASE_AND_RLS_STANDARD.md](templates/next-supabase-enterprise-engine/02_SUPABASE_DATABASE_AND_RLS_STANDARD.md) – Mandatory RLS, `WITH CHECK` clauses, and pessimistic concurrency locking.
-* [03_CLOUDFLARE_EDGE_AND_SECURITY_STANDARD.md](templates/next-supabase-enterprise-engine/03_CLOUDFLARE_EDGE_AND_SECURITY_STANDARD.md) – Cloudflare WAF, Turnstile bot defense, and nonce CSP headers.
-* [04_UI_UX_DESIGN_SYSTEM_AND_SKELETONS.md](templates/next-supabase-enterprise-engine/04_UI_UX_DESIGN_SYSTEM_AND_SKELETONS.md) – Zero-CLS skeleton primitives and tactile `PageHeader`.
-* [05_CODEBASE_CONVERSION_AND_MIGRATION_GUIDE.md](templates/next-supabase-enterprise-engine/05_CODEBASE_CONVERSION_AND_MIGRATION_GUIDE.md) – 5-phase migration protocol for Laravel, Django, Express, and CRA.
-* [06_PROMPTS_COOKBOOK_AND_TUTORIAL.md](templates/next-supabase-enterprise-engine/06_PROMPTS_COOKBOOK_AND_TUTORIAL.md) – Operational prompts & validation script tutorial.
+* [01_SYSTEM_ARCHITECTURE_AND_DESIGN.md](../examples/next-supabase-enterprise-engine/01_SYSTEM_ARCHITECTURE_AND_DESIGN.md) – Traffic flow, modular directory structure, and client factories.
+* [02_SUPABASE_DATABASE_AND_RLS_STANDARD.md](../examples/next-supabase-enterprise-engine/02_SUPABASE_DATABASE_AND_RLS_STANDARD.md) – Mandatory RLS, `WITH CHECK` clauses, and pessimistic concurrency locking.
+* [03_CLOUDFLARE_EDGE_AND_SECURITY_STANDARD.md](../examples/next-supabase-enterprise-engine/03_CLOUDFLARE_EDGE_AND_SECURITY_STANDARD.md) – Cloudflare WAF, Turnstile bot defense, and nonce CSP headers.
+* [04_UI_UX_DESIGN_SYSTEM_AND_SKELETONS.md](../examples/next-supabase-enterprise-engine/04_UI_UX_DESIGN_SYSTEM_AND_SKELETONS.md) – Zero-CLS skeleton primitives and tactile `PageHeader`.
+* [05_CODEBASE_CONVERSION_AND_MIGRATION_GUIDE.md](../examples/next-supabase-enterprise-engine/05_CODEBASE_CONVERSION_AND_MIGRATION_GUIDE.md) – 5-phase migration protocol for Laravel, Django, Express, and CRA.
+* [06_PROMPTS_COOKBOOK_AND_TUTORIAL.md](../examples/next-supabase-enterprise-engine/06_PROMPTS_COOKBOOK_AND_TUTORIAL.md) – Operational prompts & validation script tutorial.
 
-To use the template engine:
+To use the example boilerplate:
 ```bash
-cd templates/next-supabase-enterprise-engine
+cd ../examples/next-supabase-enterprise-engine
 npm run audit
 ```
 

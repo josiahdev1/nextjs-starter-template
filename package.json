@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "skills:sync": "node scripts/sync-skills.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

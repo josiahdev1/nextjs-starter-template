@@ -252,17 +252,17 @@ const starterStackCards = [
     files: ['src/app/globals.css', 'src/components/ui/*', 'components.json'],
   },
   {
-    title: 'AI-Agent Ticket Workflow & Rules',
-    badge: 'Always-On /ticket',
+    title: 'AI-Agent Ticket Workflow & Skills',
+    badge: '10 Synced Skills',
     icon: <Bot className="size-4 text-indigo-500" />,
     description:
-      'Automatic ticket-first rules across Antigravity, Claude Code, Cursor, and Copilot with 6 domain skills for Frontend Design, Supabase, Postgres, Realtime, Security, and Engineering.',
+      'Automatic ticket-first rules across Antigravity, Claude Code, Cursor, and Copilot with SKILL.md orchestrator, 10 synced skills from josiahdev1/skills (npm run skills:sync), and local Next.js 16 overrides.',
     files: [
       'AGENTS.md',
       'CLAUDE.md',
-      '.agent/rules/ticket-workflow.md',
-      '.agent/workflows/ticket.md',
-      '.agent/skills/*',
+      '.agent/skills/SKILL.md',
+      '.agent/skills/NEXTJS_STARTER_OVERRIDES.md',
+      'scripts/sync-skills.mjs',
     ],
   },
   {
@@ -284,11 +284,12 @@ const starterStackCards = [
     badge: 'ESLint 9 + GitHub CI',
     icon: <Workflow className="size-4 text-amber-500" />,
     description:
-      'ESLint 9 flat config (eslint .), Prettier 3.9 with Tailwind class sorting, automated Node tsx unit tests, and 3 GitHub Actions workflows.',
+      'ESLint 9 flat config (eslint .), Prettier 3.10 with Tailwind class sorting, automated Node tsx unit tests, and 4 GitHub Actions workflows (CI, Dependabot, shadcn & weekly skills sync).',
     files: [
       'eslint.config.mjs',
       '.github/workflows/ci.yml',
       '.github/workflows/update-shadcn.yml',
+      '.github/workflows/update-skills.yml',
       'tests/supabase.test.ts',
     ],
   },
@@ -312,15 +313,15 @@ const starterInventoryStats = [
   {
     label: 'UI Component Library',
     badge: 'base-nova',
-    value: '56 Pre-installed',
+    value: '63 Pre-installed',
     detail: 'shadcn/ui (@base-ui/react ^1.9.0) in src/components/ui/',
   },
   {
     label: 'Bundled Agent Skills',
-    badge: '.agent/skills/',
-    value: '6 Domain Skills',
+    badge: 'josiahdev1/skills',
+    value: '10 Domain Skills',
     detail:
-      'frontend-design, supabase, supabase-postgres-best-practices, supabase-realtime-data, security-audit, engineering-skills',
+      'SKILL.md orchestrator + frontend, engineering, backend, mobile, Supabase, Postgres, Realtime, security & GitHub workflows',
   },
   {
     label: 'App Routes & API',
@@ -341,6 +342,7 @@ const scriptDescriptions: Record<string, string> = {
   test: 'Execute automated test suite via tsx --test',
   format: 'Format codebase with Prettier & Tailwind sorting plugin',
   'format:check': 'Verify formatting in CI & pre-commit quality gates',
+  'skills:sync': 'Sync .agent/skills/ from josiahdev1/skills (latest release)',
 }
 
 const starterScripts = Object.entries(packageJson.scripts).map(

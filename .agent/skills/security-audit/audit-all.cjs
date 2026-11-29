@@ -72,6 +72,7 @@ for (let i = 0; i < args.length; i++) {
 // Auto-discovery if paths not explicitly given
 if (!findingsPath && !runWithSample) {
   const candidates = [
+    path.resolve(process.cwd(), "docs/reports/findings.json"),
     path.resolve(process.cwd(), "findings.json"),
     path.resolve(process.cwd(), "artifacts/findings.json"),
     path.resolve(PROJECT_ROOT, "findings.json"),
@@ -86,6 +87,7 @@ if (!findingsPath && !runWithSample) {
 
 if (!ledgerPath && !runWithSample) {
   const candidates = [
+    path.resolve(process.cwd(), "docs/reports/coverage-ledger.json"),
     path.resolve(process.cwd(), "coverage-ledger.json"),
     path.resolve(process.cwd(), "artifacts/coverage-ledger.json"),
     path.resolve(PROJECT_ROOT, "coverage-ledger.json"),

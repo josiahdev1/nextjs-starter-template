@@ -33,17 +33,18 @@ Open http://localhost:3000. That's it, no environment variables are needed.
 
 ## Scripts
 
-| Command                | What it does                      |
-| ---------------------- | --------------------------------- |
-| `npm run dev`          | Start the dev server (Turbopack)  |
-| `npm run build`        | Production build                  |
-| `npm run start`        | Run the production build          |
-| `npm test`             | Run automated test suite (`tsx`)  |
-| `npm run lint`         | ESLint (`eslint .`)               |
-| `npm run lint:fix`     | ESLint with auto-fix              |
-| `npm run typecheck`    | TypeScript check (`tsc --noEmit`) |
-| `npm run format`       | Format with Prettier              |
-| `npm run format:check` | Check formatting (used by CI)     |
+| Command                | What it does                                   |
+| ---------------------- | ---------------------------------------------- |
+| `npm run dev`          | Start the dev server (Turbopack)               |
+| `npm run build`        | Production build                               |
+| `npm run start`        | Run the production build                       |
+| `npm test`             | Run automated test suite (`tsx`)               |
+| `npm run lint`         | ESLint (`eslint .`)                            |
+| `npm run lint:fix`     | ESLint with auto-fix                           |
+| `npm run typecheck`    | TypeScript check (`tsc --noEmit`)              |
+| `npm run format`       | Format with Prettier                           |
+| `npm run format:check` | Check formatting (used by CI)                  |
+| `npm run skills:sync`  | Sync `.agent/skills/` from `josiahdev1/skills` |
 
 > **Next.js 16 note:** `next lint` no longer exists. Lint runs through the ESLint CLI.
 
@@ -124,16 +125,27 @@ Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to you
 
 ## Agent Skills
 
-Six skills live in `.agent/skills/` (and `.claude/skills/`) and are routed through `AGENTS.md`:
+Agent skills live in `.agent/skills/` (mirrored to `.claude/skills/` via symlink) with [`.agent/skills/SKILL.md`](./.agent/skills/SKILL.md) as the master orchestrator and [`AGENTS.md`](./AGENTS.md) + [`.agent/skills/NEXTJS_STARTER_OVERRIDES.md`](./.agent/skills/NEXTJS_STARTER_OVERRIDES.md) preserving Next.js 16 + Tailwind v4 OKLCH + `base-nova` shadcn/ui rules:
 
 | Skill                              | Purpose                                                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `SKILL.md` (orchestrator)          | Master router across all skills and Run A / Run B security & UI/UX audit workflows (`docs/reports/` is git-ignored)        |
 | `frontend-design`                  | Mandatory `shadcn/ui` First architecture, card/grid layout guardrails, OKLCH theme tokens, and responsive UI standards     |
+| `engineering-skills`               | Architecture, backend, DevOps, performance, and testing practices                                                          |
+| `web-backend-engineering`          | API design, auth, rate limiting, queues, observability, and backend reliability                                            |
+| `mobile-engineering`               | Cross-platform mobile UX, offline sync, native performance, and release engineering                                        |
 | `supabase`                         | Official Supabase docs lookup, Auth (`getClaims`, SSR cookies), RLS security checklist, Edge Functions, Storage, CLI & MCP |
 | `supabase-postgres-best-practices` | Postgres schema design, query optimization, indexes, connection pooling, and RLS performance                               |
 | `supabase-realtime-data`           | Realtime subscription patterns and `supabase_realtime` publication setup                                                   |
-| `security-audit`                   | Defensive security review workflow and 14 threat handbooks                                                                 |
-| `engineering-skills`               | Architecture, backend, DevOps, performance, and testing practices                                                          |
+| `security-audit`                   | Defensive security review workflow and threat handbooks                                                                    |
+| `github-writing-templates`         | High-signal PR descriptions, issue templates, release notes, and changelogs                                                |
+| `github-stacked-prs`               | Splitting large changes into clean, reviewable stacked pull requests                                                       |
+
+To sync `.agent/skills/` with the latest release of [`josiahdev1/skills`](https://github.com/josiahdev1/skills) (zero Docker, pure Node.js + Git):
+
+```bash
+npm run skills:sync
+```
 
 ## Working with AI agents (automatic ticket workflow)
 
@@ -150,6 +162,7 @@ This repo is pre-configured for AI coding agents (`AGENTS.md`, `CLAUDE.md`, `.ag
 | `ci.yml`                   | On push/PR (`main`, `dev`): install, format check, lint, typecheck, tests (if present), build |
 | `dependabot-automerge.yml` | Auto-merges non-major Dependabot PRs                                                          |
 | `update-shadcn.yml`        | Weekly diff of upstream shadcn components, opens a PR                                         |
+| `update-skills.yml`        | Weekly sync of `.agent/skills/` from `josiahdev1/skills` via `npm run skills:sync`, opens PR  |
 
 If your build needs Supabase variables, add them as **GitHub Actions secrets** named `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Without Supabase, nothing needs to be configured.
 
