@@ -1,6 +1,6 @@
 # Next.js 16 Starter Pack — Local Skill Overrides
 
-This file is preserved across upstream `npm run skills:sync` updates from [`josiahdev1/skills`](https://github.com/josiahdev1/skills). Whenever an upstream skill in `.agent/skills/` differs from this repository's conventions, **`AGENTS.md` and these starter overrides take precedence**.
+This file is preserved across upstream `npm run skills:sync` updates from [`josiahdev1/josiah-dev-skills`](https://github.com/josiahdev1/josiah-dev-skills). Whenever an upstream skill in `.agent/skills/` differs from this repository's conventions, **`AGENTS.md` and these starter overrides take precedence**.
 
 ## 1. Next.js 16 Runtime & Routing (`src/proxy.ts`)
 - **Session Proxy (Not Middleware)**: Next.js 16 renamed `middleware.ts` to `src/proxy.ts`. Supabase SSR session refresh runs through `src/proxy.ts` → `src/lib/supabase/proxy.ts`.

@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync skills from josiahdev1/skills
+      - name: Sync skills from josiahdev1/josiah-dev-skills
         run: npm run skills:sync
 
       - name: Reformat files
@@ -35,7 +35,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: 'chore(skills): sync josiah-dev-skills'
-          title: 'chore: update agent skills from josiahdev1/skills'
-          body: 'Automated weekly sync of `.agent/skills/` from `https://github.com/josiahdev1/skills` (preserving `.claude/skills` symlink and `NEXTJS_STARTER_OVERRIDES.md`).'
+          title: 'chore: update agent skills from josiahdev1/josiah-dev-skills'
+          body: 'Automated weekly sync of `.agent/skills/` from `https://github.com/josiahdev1/josiah-dev-skills` (preserving `.claude/skills` symlink and `NEXTJS_STARTER_OVERRIDES.md`).'
           branch: 'automation/update-skills'
           delete-branch: true

@@ -13,7 +13,8 @@ const SKILLS_DEST = path.join(REPO_ROOT, '.agent', 'skills')
 const CLAUDE_SYMLINK = path.join(REPO_ROOT, '.claude', 'skills')
 
 const UPSTREAM_REPO =
-  process.env.SKILLS_REPO || 'https://github.com/josiahdev1/skills.git'
+  process.env.SKILLS_REPO ||
+  'https://github.com/josiahdev1/josiah-dev-skills.git'
 const FALLBACK_REF = 'v2.0.0'
 
 const SYNC_FILES = ['SKILL.md']

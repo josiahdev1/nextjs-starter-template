@@ -33,18 +33,18 @@ Open http://localhost:3000. That's it, no environment variables are needed.
 
 ## Scripts
 
-| Command                | What it does                                   |
-| ---------------------- | ---------------------------------------------- |
-| `npm run dev`          | Start the dev server (Turbopack)               |
-| `npm run build`        | Production build                               |
-| `npm run start`        | Run the production build                       |
-| `npm test`             | Run automated test suite (`tsx`)               |
-| `npm run lint`         | ESLint (`eslint .`)                            |
-| `npm run lint:fix`     | ESLint with auto-fix                           |
-| `npm run typecheck`    | TypeScript check (`tsc --noEmit`)              |
-| `npm run format`       | Format with Prettier                           |
-| `npm run format:check` | Check formatting (used by CI)                  |
-| `npm run skills:sync`  | Sync `.agent/skills/` from `josiahdev1/skills` |
+| Command                | What it does                                              |
+| ---------------------- | --------------------------------------------------------- |
+| `npm run dev`          | Start the dev server (Turbopack)                          |
+| `npm run build`        | Production build                                          |
+| `npm run start`        | Run the production build                                  |
+| `npm test`             | Run automated test suite (`tsx`)                          |
+| `npm run lint`         | ESLint (`eslint .`)                                       |
+| `npm run lint:fix`     | ESLint with auto-fix                                      |
+| `npm run typecheck`    | TypeScript check (`tsc --noEmit`)                         |
+| `npm run format`       | Format with Prettier                                      |
+| `npm run format:check` | Check formatting (used by CI)                             |
+| `npm run skills:sync`  | Sync `.agent/skills/` from `josiahdev1/josiah-dev-skills` |
 
 > **Next.js 16 note:** `next lint` no longer exists. Lint runs through the ESLint CLI.
 
@@ -141,7 +141,7 @@ Agent skills live in `.agent/skills/` (mirrored to `.claude/skills/` via symlink
 | `github-writing-templates`         | High-signal PR descriptions, issue templates, release notes, and changelogs                                                |
 | `github-stacked-prs`               | Splitting large changes into clean, reviewable stacked pull requests                                                       |
 
-To sync `.agent/skills/` with the latest release of [`josiahdev1/skills`](https://github.com/josiahdev1/skills) (zero Docker, pure Node.js + Git):
+To sync `.agent/skills/` with the latest release of [`josiahdev1/josiah-dev-skills`](https://github.com/josiahdev1/josiah-dev-skills) (zero Docker, pure Node.js + Git):
 
 ```bash
 npm run skills:sync
@@ -157,12 +157,12 @@ This repo is pre-configured for AI coding agents (`AGENTS.md`, `CLAUDE.md`, `.ag
 
 ## CI/CD
 
-| Workflow                   | Purpose                                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| `ci.yml`                   | On push/PR (`main`, `dev`): install, format check, lint, typecheck, tests (if present), build |
-| `dependabot-automerge.yml` | Auto-merges non-major Dependabot PRs                                                          |
-| `update-shadcn.yml`        | Weekly diff of upstream shadcn components, opens a PR                                         |
-| `update-skills.yml`        | Weekly sync of `.agent/skills/` from `josiahdev1/skills` via `npm run skills:sync`, opens PR  |
+| Workflow                   | Purpose                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `ci.yml`                   | On push/PR (`main`, `dev`): install, format check, lint, typecheck, tests (if present), build           |
+| `dependabot-automerge.yml` | Auto-merges non-major Dependabot PRs                                                                    |
+| `update-shadcn.yml`        | Weekly diff of upstream shadcn components, opens a PR                                                   |
+| `update-skills.yml`        | Weekly sync of `.agent/skills/` from `josiahdev1/josiah-dev-skills` via `npm run skills:sync`, opens PR |
 
 If your build needs Supabase variables, add them as **GitHub Actions secrets** named `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Without Supabase, nothing needs to be configured.
 

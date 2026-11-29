@@ -256,7 +256,7 @@ const starterStackCards = [
     badge: '10 Synced Skills',
     icon: <Bot className="size-4 text-indigo-500" />,
     description:
-      'Automatic ticket-first rules across Antigravity, Claude Code, Cursor, and Copilot with SKILL.md orchestrator, 10 synced skills from josiahdev1/skills (npm run skills:sync), and local Next.js 16 overrides.',
+      'Automatic ticket-first rules across Antigravity, Claude Code, Cursor, and Copilot with SKILL.md orchestrator, 10 synced skills from josiahdev1/josiah-dev-skills (npm run skills:sync), and local Next.js 16 overrides.',
     files: [
       'AGENTS.md',
       'CLAUDE.md',
@@ -318,7 +318,7 @@ const starterInventoryStats = [
   },
   {
     label: 'Bundled Agent Skills',
-    badge: 'josiahdev1/skills',
+    badge: 'josiah-dev-skills',
     value: '10 Domain Skills',
     detail:
       'SKILL.md orchestrator + frontend, engineering, backend, mobile, Supabase, Postgres, Realtime, security & GitHub workflows',
@@ -342,7 +342,8 @@ const scriptDescriptions: Record<string, string> = {
   test: 'Execute automated test suite via tsx --test',
   format: 'Format codebase with Prettier & Tailwind sorting plugin',
   'format:check': 'Verify formatting in CI & pre-commit quality gates',
-  'skills:sync': 'Sync .agent/skills/ from josiahdev1/skills (latest release)',
+  'skills:sync':
+    'Sync .agent/skills/ from josiahdev1/josiah-dev-skills (latest release)',
 }
 
 const starterScripts = Object.entries(packageJson.scripts).map(
