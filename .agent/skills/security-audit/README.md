@@ -65,6 +65,21 @@ The root directory contains 14 domain-specific security audit handbooks used dur
 | [VALIDATION-AND-REPORTING.md](VALIDATION-AND-REPORTING.md) | PoC standards, severity grading, and verification reports. |
 | [WEB-PROTOCOL-AND-AUTH.md](WEB-PROTOCOL-AND-AUTH.md) | HTTP smuggling, CORS, SSRF, PKCE, session lifecycles, and JWT verification. |
 
+### Local Extended Handbooks (`../security-audit-plus/`)
+
+| Extended Handbook | Domain Coverage |
+| :--- | :--- |
+| [GAP-MATRIX.md](../security-audit-plus/GAP-MATRIX.md) | Topic-by-topic gap matrix against the 14 vendored Cloudflare handbooks (`UPSTREAM_SHA`). |
+| [THREAT-MODEL-AND-ATTACK-SURFACE.md](../security-audit-plus/THREAT-MODEL-AND-ATTACK-SURFACE.md) | Assets, trust boundaries, STRIDE per boundary, and role × resource × action authorization matrix. |
+| [VARIANT-ANALYSIS.md](../security-audit-plus/VARIANT-ANALYSIS.md) | Trail of Bits-inspired sibling variant sweep across routes, actions, RPCs, queries, and policies. |
+| [INSECURE-DEFAULTS.md](../security-audit-plus/INSECURE-DEFAULTS.md) | Fail-open audit for auth middleware, JWTs, CORS, webhooks, rate limiters, cookies, CSP, and policies. |
+| [DIFFERENTIAL-AND-HISTORY.md](../security-audit-plus/DIFFERENTIAL-AND-HISTORY.md) | Full Git history secret sweep, differential regression checks, and optional `gitleaks`/`semgrep` hooks. |
+| [SUPPLY-CHAIN-AND-CI.md](../security-audit-plus/SUPPLY-CHAIN-AND-CI.md) | Lockfile audits, risky install scripts, GitHub Actions hardening, and AI workflow prompt injection. |
+| [STANDARDS-AND-FALSE-POSITIVE-GATE.md](../security-audit-plus/STANDARDS-AND-FALSE-POSITIVE-GATE.md) | OWASP ASVS 5.0 (verified-only), CVSS v4.0 scoring, 5-point refutation gate, and lifecycle rules. |
+| [SECRETS-AND-DATA-LEAKS.md](../security-audit-plus/SECRETS-AND-DATA-LEAKS.md) | Hardcoded secrets, client-exposed env vars, `.env` tracking, over-fetching, open buckets, and redaction. |
+| [INJECTION-AUTH-AND-LOGIC.md](../security-audit-plus/INJECTION-AUTH-AND-LOGIC.md) | XSS, SQL/NoSQL/command/template injection, SSRF, open redirects, IDOR/BOLA/BFLA, OAuth/PKCE, and TOCTOU. |
+| [PLATFORM-SPECIFIC.md](../security-audit-plus/PLATFORM-SPECIFIC.md) | Supabase, Next.js, Cloudflare Workers/Pages, Expo/mobile, Laravel/PHP, and OWASP LLM Top 10 checklists. |
+
 ---
 
 ## 4. Next.js + Supabase Enterprise Engine
