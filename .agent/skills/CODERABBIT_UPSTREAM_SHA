@@ -1,0 +1,4 @@
+sha=f0c27e8b1c8f0bf9e51dd30d55ae4d1effef5071
+repo=https://github.com/coderabbitai/skills
+license=MIT
+skills=autofix,code-review,coderabbit-config,coderabbit-secure,coderabbit-setup

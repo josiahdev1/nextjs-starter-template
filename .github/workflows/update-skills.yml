@@ -2,8 +2,15 @@ name: Update Agent Skills
 
 on:
   schedule:
-    - cron: '0 0 * * 1'
+    - cron: '0 0 * * *'
+  repository_dispatch:
+    types: [josiah-dev-skills-updated]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag in josiahdev1/josiah-dev-skills to sync (default: main)'
+        required: false
+        default: 'main'
 
 permissions:
   contents: write
@@ -24,7 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync skills from josiahdev1/josiah-dev-skills
+      - name: Sync all skills from josiahdev1/josiah-dev-skills
+        env:
+          SKILLS_REF: ${{ inputs.ref || github.event.client_payload.ref || 'main' }}
         run: npm run skills:sync
 
       - name: Reformat files
@@ -34,8 +43,8 @@ jobs:
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: 'chore(skills): sync josiah-dev-skills'
+          commit-message: 'chore(skills): sync all josiah-dev-skills'
           title: 'chore: update agent skills from josiahdev1/josiah-dev-skills'
-          body: 'Automated weekly sync of `.agent/skills/` from `https://github.com/josiahdev1/josiah-dev-skills` (preserving `.claude/skills` symlink and `NEXTJS_STARTER_OVERRIDES.md`).'
+          body: 'Automated sync of all skills in `.agent/skills/` from `https://github.com/josiahdev1/josiah-dev-skills` (preserving `.claude/skills` symlink and `NEXTJS_STARTER_OVERRIDES.md`).'
           branch: 'automation/update-skills'
           delete-branch: true

@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# josiah-dev-skills v3.0.0 — Optional CodeRabbit Configuration Template
+# Origin: custom — not from Cloudflare/CodeRabbit
+# Copy this file to your target repository root as `.coderabbit.yaml` ONLY if you
+# explicitly opt in to using CodeRabbit on that repository (CodeRabbit sends code
+# to CodeRabbit's hosted service).
+#
+# Keys below are verified against CodeRabbit's v2 schema:
+#   language, reviews.profile, reviews.high_level_summary,
+#   reviews.path_filters, reviews.path_instructions (path, instructions).
+
+language: "en-US"
+
+reviews:
+  profile: "assertive"
+  high_level_summary: true
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/.next/**"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!docs/reports/**"
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        Classify every finding with one of four severities: critical, major, minor, or trivial.
+        Require concrete file:line evidence and a minimal fix for every critical or major item.
+        Flag:
+        - Auth, authorization, IDOR/BOLA/BFLA, and cross-tenant isolation regressions.
+        - Fail-open defaults (missing env var, header, webhook signature, or rate-limit store silently allowing access).
+        - Hardcoded secrets, private keys, DB URIs, SUPABASE_SERVICE_ROLE_KEY in client code, or sensitive NEXT_PUBLIC_/VITE_/EXPO_PUBLIC_ vars.
+        - Async race conditions, unawaited promises, and TOCTOU / double-spend missing DB transactions.
+        - N+1 SQL or API queries inside loops and unbounded SELECT * responses leaking sensitive fields.
+        - Type-safety bypasses (as any, unvalidated req.json/FormData/searchParams) and swallowed catch blocks.
+    - path: "supabase/**/*.sql"
+      instructions: |
+        Verify every exposed table has ENABLE ROW LEVEL SECURITY and explicit SELECT/INSERT/UPDATE/DELETE
+        policies with both USING and WITH CHECK. Flag USING (true) / WITH CHECK (true) on private tables
+        and SECURITY DEFINER functions missing SET search_path.
+    - path: "{app,src,components,pages}/**/*.{tsx,jsx,vue,svelte}"
+      instructions: |
+        Flag raw HTML sinks (dangerouslySetInnerHTML, innerHTML, v-html) without sanitization.
+        For UI changes, note responsive layout risks across 320px, 390px, 768px, and 1440px viewports
+        and keyboard navigation / focus-order / accessible label regressions.
+    - path: ".github/workflows/**/*.{yml,yaml}"
+      instructions: |
+        Flag third-party actions not pinned to a full 40-char commit SHA, broad permissions (write-all),
+        pull_request_target executing untrusted fork code, and ${{ github.event.* }} interpolated in run: blocks.

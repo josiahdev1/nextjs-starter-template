@@ -253,10 +253,10 @@ const starterStackCards = [
   },
   {
     title: 'AI-Agent Ticket Workflow & Skills',
-    badge: '10 Synced Skills',
+    badge: 'Auto-Synced Skills',
     icon: <Bot className="size-4 text-indigo-500" />,
     description:
-      'Automatic ticket-first rules across Antigravity, Claude Code, Cursor, and Copilot with SKILL.md orchestrator, 10 synced skills from josiahdev1/josiah-dev-skills (npm run skills:sync), and local Next.js 16 overrides.',
+      'Automatic ticket-first rules across Antigravity, Claude Code, Cursor, and Copilot with SKILL.md orchestrator, dynamic sync of all skills from josiahdev1/josiah-dev-skills (npm run skills:sync), and local Next.js 16 overrides.',
     files: [
       'AGENTS.md',
       'CLAUDE.md',
@@ -284,7 +284,7 @@ const starterStackCards = [
     badge: 'ESLint 9 + GitHub CI',
     icon: <Workflow className="size-4 text-amber-500" />,
     description:
-      'ESLint 9 flat config (eslint .), Prettier 3.10 with Tailwind class sorting, automated Node tsx unit tests, and 4 GitHub Actions workflows (CI, Dependabot, shadcn & weekly skills sync).',
+      'ESLint 9 flat config (eslint .), Prettier 3.10 with Tailwind class sorting, automated Node tsx unit tests, and 4 GitHub Actions workflows (CI, Dependabot, shadcn & daily/dispatch skills sync).',
     files: [
       'eslint.config.mjs',
       '.github/workflows/ci.yml',
@@ -319,9 +319,9 @@ const starterInventoryStats = [
   {
     label: 'Bundled Agent Skills',
     badge: 'josiah-dev-skills',
-    value: '10 Domain Skills',
+    value: 'All Upstream Skills',
     detail:
-      'SKILL.md orchestrator + frontend, engineering, backend, mobile, Supabase, Postgres, Realtime, security & GitHub workflows',
+      'SKILL.md orchestrator + frontend, engineering, backend, mobile, Supabase, Postgres, Realtime, security (+ delta), CodeRabbit & GitHub workflows',
   },
   {
     label: 'App Routes & API',
@@ -343,7 +343,7 @@ const scriptDescriptions: Record<string, string> = {
   format: 'Format codebase with Prettier & Tailwind sorting plugin',
   'format:check': 'Verify formatting in CI & pre-commit quality gates',
   'skills:sync':
-    'Sync .agent/skills/ from josiahdev1/josiah-dev-skills (latest release)',
+    'Dynamically sync all .agent/skills/ from josiahdev1/josiah-dev-skills (main)',
 }
 
 const starterScripts = Object.entries(packageJson.scripts).map(
