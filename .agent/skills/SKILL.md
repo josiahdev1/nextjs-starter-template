@@ -3,12 +3,12 @@ name: josiah-dev-skills
 description: "Entry-point router for Josiah Dev Skills. Load this first on any web, mobile, backend, full-stack, or security audit task to detect the project stack and route on demand to the right specialized sub-skill."
 metadata:
   author: "Josiah Danielle Gallenero (Josiah)"
-  repository: "https://github.com/josiahdev1/skills"
+  repository: "https://github.com/josiahdev1/josiah-dev-skills"
 ---
 
 # Josiah Dev Skills (`josiah-dev-skills`) — Master Orchestrator
 
-> **Maintainer:** Josiah Danielle Gallenero (**Josiah**) · **Repository:** `https://github.com/josiahdev1/skills`
+> **Maintainer:** Josiah Danielle Gallenero (**Josiah**) · **Repository:** `https://github.com/josiahdev1/josiah-dev-skills`
 
 This repository is a unified, local-first suite of agent skills for **all web development, mobile development, backend/API engineering, database/Supabase optimization, GitHub workflows, and defensive security auditing** across modern tech stacks (**Next.js, React, Vue, Svelte, Laravel/PHP, Node.js/Express/NestJS, Python/FastAPI/Django, ASP.NET Core, React Native/Expo, Flutter, iOS/Android, PostgreSQL, MySQL, MongoDB, and Supabase**).
 
@@ -30,22 +30,33 @@ Inspect repository manifests directly—never guess the stack from memory. For *
 | `*.csproj` (`Microsoft.NET.Sdk.Web`, `Microsoft.AspNetCore.*`) | ASP.NET Core (.NET) |
 | `pubspec.yaml` (`flutter`) | Flutter (Dart / Mobile) |
 | `app.json`, `eas.json` (`expo`) | Expo (React Native / Mobile) |
+| `wrangler.toml`, `wrangler.jsonc` | Cloudflare Workers / Pages |
 | `supabase/config.toml`, `@supabase/*` dependencies, Supabase env vars (`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) | Supabase (Postgres / Auth / RLS / Storage / Realtime) |
 
 **Mandatory Report Header:** Every `docs/reports/REPORT.md` MUST begin with a `## Detected Stack` section listing each detected stack (and each workspace/package in a monorepo) alongside exact evidence file paths (e.g., `apps/web/package.json`, `supabase/config.toml`).
 
+## Recommended Audit & Review Order
+
+1. **Threat Model & Attack Surface** ([security-audit-plus/THREAT-MODEL-AND-ATTACK-SURFACE.md](security-audit-plus/THREAT-MODEL-AND-ATTACK-SURFACE.md))
+2. **Static Read-Only Scan** (`node security-audit/engine-scanner.cjs <target-dir>`)
+3. **Cloudflare 6-Phase Security Audit** ([security-audit/SKILL.md](security-audit/SKILL.md))
+4. **Delta Security Passes** ([security-audit-plus/VARIANT-ANALYSIS.md](security-audit-plus/VARIANT-ANALYSIS.md), [INSECURE-DEFAULTS.md](security-audit-plus/INSECURE-DEFAULTS.md), [DIFFERENTIAL-AND-HISTORY.md](security-audit-plus/DIFFERENTIAL-AND-HISTORY.md), [SUPPLY-CHAIN-AND-CI.md](security-audit-plus/SUPPLY-CHAIN-AND-CI.md), [STANDARDS-AND-FALSE-POSITIVE-GATE.md](security-audit-plus/STANDARDS-AND-FALSE-POSITIVE-GATE.md))
+5. **Opt-In CodeRabbit CLI Review** (external [`coderabbitai/skills`](https://github.com/coderabbitai/skills); human opt-in + pre-flight secret gate required; default NO)
+6. **Report-Only UI/UX Audit** ([frontend-design/SKILL.md](frontend-design/SKILL.md)) and **QA Handoff** (CodeRabbit Verify `@coderabbitai verify` on PR + manual checklist for unverified viewport/keyboard/RLS items)
+
 ## Two-Phase Audit & Remediation Flow
 
 ### Run A — Audit & Reports Only (Read-Only on Source Code)
-1. **Auto-Detect Stack**: Inspect the workspace directly to detect whether it is web, mobile, backend, or full-stack (and whether Supabase is used), then load sub-skills on demand for each phase from the routing matrix below.
+1. **Auto-Detect Stack**: Inspect the workspace directly to detect web, mobile, backend, full-stack, and Supabase stacks, then load sub-skills on demand from the routing matrix below.
 2. **Prepare `docs/reports/`**: Add `docs/reports/` to the target project's `.gitignore` and verify it is ignored (`git check-ignore docs/reports/`).
-3. **Security Audit (`docs/reports/`)**: Run the read-only scanner (`node security-audit/engine-scanner.cjs <target-dir>`) and full security audit using [security-audit/SKILL.md](security-audit/SKILL.md). Never execute target code unless a no-network, read-only sandbox is available; otherwise record the blocker as `needs_validation`. Write `docs/reports/REPORT.md` (starting with `## Detected Stack`), `docs/reports/FINDINGS-DETAIL.md`, and `docs/reports/NEEDS-VALIDATION.md`.
-4. **Report-Only UI/UX Audit (`docs/reports/UI_UX_AUDIT_REPORT.md`)**: Run `node frontend-design/scripts/ui-ux-scan.cjs <target-dir>`, verify candidates in source, complete [frontend-design/docs/ui-ux-audit/CHECKLIST.md](frontend-design/docs/ui-ux-audit/CHECKLIST.md), and write `docs/reports/UI_UX_AUDIT_REPORT.md` using [frontend-design/docs/ui-ux-audit/REPORT_TEMPLATE.md](frontend-design/docs/ui-ux-audit/REPORT_TEMPLATE.md) **strictly without modifying any UI/UX, layout, or styling code**.
+3. **Security Audit (`docs/reports/`)**: Run the read-only scanner (`node security-audit/engine-scanner.cjs <target-dir>`), execute the Cloudflare 6-phase audit ([security-audit/SKILL.md](security-audit/SKILL.md)), and apply the delta handbooks in [security-audit-plus/GAP-MATRIX.md](security-audit-plus/GAP-MATRIX.md). Never execute target code unless a no-network, read-only sandbox is available; otherwise record the blocker as `needs_validation`. Write `docs/reports/REPORT.md` (starting with `## Detected Stack`), `FINDINGS-DETAIL.md`, `NEEDS-VALIDATION.md`, `findings.json`, `coverage-ledger.json`, `run-metadata.json`, and `findings-extensions.md` (for ASVS 5.0 / CVSS v4.0 / variant groups without altering `report-schema.json`).
+4. **Opt-In CodeRabbit Review (Default: NO)**: Ask the user a yes/no question before sending any code to CodeRabbit. If opted in, run the secret scan first and refuse to proceed if any secret is found. Never install the CLI, run `coderabbit auth login`, or handle tokens. Write `docs/reports/CODE_REVIEW_REPORT.md` only if CodeRabbit ran and did not return `review_skipped`.
+5. **Report-Only UI/UX Audit & QA Handoff**: Run `node frontend-design/scripts/ui-ux-scan.cjs <target-dir>`, write `docs/reports/UI_UX_AUDIT_REPORT.md` without modifying UI code, and print a QA handoff checklist (including `@coderabbitai verify` and noting viewport/keyboard/RLS checks as unverified in CodeRabbit Verify).
 
 ### Run B — Fix Confirmed Security Issues Only (After Reviewing Run A)
-1. **Preconditions & Baseline**: If `docs/reports/` is missing, stop and instruct the user to run Run A first. Create a dedicated git branch and record a baseline of the project's existing lint, typecheck, test, and build results before editing any code.
-2. **Fix Confirmed Findings Only**: Read `docs/reports/REPORT.md` and `docs/reports/FINDINGS-DETAIL.md`. Fix **only** confirmed security vulnerabilities cleanly (never auto-fix `needs_validation`, never apply migrations or RLS changes to a live database, no visual/styling changes except minimal security-required component edits such as XSS fixes). Commit each fix separately with a regression test.
-3. **Verify Against Baseline**: Re-run the project's lint, typecheck, test, and build tooling and compare against the recorded baseline; never weaken lint rules, loosen types, or skip/delete tests. Report fixed security issues, any pre-existing/unfixable verification failures, and the UI/UX issues from `docs/reports/UI_UX_AUDIT_REPORT.md`.
+1. **Preconditions & Baseline**: If `docs/reports/findings.json` or `docs/reports/REPORT.md` is missing, stop and instruct the user to run Run A first. Validate `findings.json` and `coverage-ledger.json`, create a dedicated local git branch, and record a baseline of lint, typecheck, test, and build results before editing.
+2. **Fix Confirmed Findings Only**: Fix **only** `confirmed` vulnerabilities (never auto-fix `needs_validation` or `rejected`, never apply live DB migrations, no visual/styling changes except minimal security-required edits). Commit each fix separately with a regression test.
+3. **Verify & Handoff**: Re-run lint, typecheck, tests, and build against the baseline. Print the `@coderabbitai verify` PR comment and `coderabbit review --agent --base <branch>` command for the human to run (never run CodeRabbit automatically unless opted in).
 
 ---
 
@@ -57,7 +68,8 @@ Inspect repository manifests directly—never guess the stack from memory. For *
 | Multi-stack web & backend APIs (Next.js, React, Vue, Svelte, Laravel/PHP, Node/NestJS, Python/FastAPI, ASP.NET Core, REST/RPC/GraphQL, SQL/MySQL/Postgres/MongoDB, auth/sessions, caching, queues, rate limiting) | [web-backend-engineering/SKILL.md](web-backend-engineering/SKILL.md) | [engineering-skills/SKILL.md](engineering-skills/SKILL.md), [security-audit/SKILL.md](security-audit/SKILL.md) |
 | Mobile apps (React Native / Expo, Flutter, iOS, Android, offline/local state, Keychain/Keystore, deep links, camera/GPS/permissions, hardware APIs, 60/120fps performance, release builds) | [mobile-engineering/SKILL.md](mobile-engineering/SKILL.md) | [frontend-design/SKILL.md](frontend-design/SKILL.md), [security-audit/SKILL.md](security-audit/SKILL.md) |
 | UI/UX architecture, responsive web & mobile layouts, WCAG accessibility, design tokens, Tailwind CSS v4 (OKLCH), `shadcn/ui`, report-only UI/UX checker (`frontend-design/scripts/ui-ux-scan.cjs`) | [frontend-design/SKILL.md](frontend-design/SKILL.md) | [engineering-skills/SKILL.md](engineering-skills/SKILL.md), [mobile-engineering/SKILL.md](mobile-engineering/SKILL.md), [frontend-design/docs/ui-ux-audit/README.md](frontend-design/docs/ui-ux-audit/README.md) |
-| Defensive security reviews, vulnerability hunting, pen-test workflow, service-role quarantine scan, `findings.json` / `coverage-ledger.json` validation, `needs_validation` tracking, `docs/` audit reports | [security-audit/SKILL.md](security-audit/SKILL.md) | [engineering-skills/SKILL.md](engineering-skills/SKILL.md), [web-backend-engineering/SKILL.md](web-backend-engineering/SKILL.md), [supabase/SKILL.md](supabase/SKILL.md) |
+| Defensive security reviews, vulnerability hunting, pen-test workflow, variant sweeps, fail-open audits, Git history/CI checks, `findings.json` / `coverage-ledger.json` validation | [security-audit/SKILL.md](security-audit/SKILL.md) | [security-audit-plus/GAP-MATRIX.md](security-audit-plus/GAP-MATRIX.md), [engineering-skills/SKILL.md](engineering-skills/SKILL.md), [supabase/SKILL.md](supabase/SKILL.md) |
+| Code review, PR autofix, security scanning, config & setup via CodeRabbit CLI — **opt-in / external hosted service** (sends code to CodeRabbit; human opt-in + secret scan required; never auto-install CLI or run `coderabbit auth login`) | [code-review/SKILL.md](code-review/SKILL.md), [autofix/SKILL.md](autofix/SKILL.md), [coderabbit-secure/SKILL.md](coderabbit-secure/SKILL.md), [coderabbit-config/SKILL.md](coderabbit-config/SKILL.md), [coderabbit-setup/SKILL.md](coderabbit-setup/SKILL.md) | [CODERABBIT_UPSTREAM_SHA](CODERABBIT_UPSTREAM_SHA), [docs/.coderabbit.yaml](docs/.coderabbit.yaml), [Verify](https://www.coderabbit.ai/verify), [security-audit/SKILL.md](security-audit/SKILL.md) |
 | Supabase Auth (`@supabase/ssr`, cookies, `getUser()`, JWT claims), Storage policies, CLI/MCP workflows, migrations, debugging Supabase errors | [supabase/SKILL.md](supabase/SKILL.md) | [supabase-postgres-best-practices/SKILL.md](supabase-postgres-best-practices/SKILL.md) |
 | Postgres schema design, migrations, RLS (`USING` / `WITH CHECK`), FK/composite/partial indexes, N+1 queries, pagination, connection pooling, transactions, `EXPLAIN ANALYZE` | [supabase-postgres-best-practices/SKILL.md](supabase-postgres-best-practices/SKILL.md) | [supabase/SKILL.md](supabase/SKILL.md) |
 | Supabase Realtime (`postgres_changes`, Broadcast, Presence), authorized channel/subscription filters, SSR client helpers, reconnect & fallback handling | [supabase-realtime-data/SKILL.md](supabase-realtime-data/SKILL.md) | [supabase/SKILL.md](supabase/SKILL.md), [supabase-postgres-best-practices/SKILL.md](supabase-postgres-best-practices/SKILL.md) |
@@ -68,4 +80,4 @@ Inspect repository manifests directly—never guess the stack from memory. For *
 
 ## Canonical Rule Sources
 - **Build-time engineering & security rules** (auth/session verification, IDOR/BOLA, secret quarantine, input validation, SQL/SSRF/open-redirect/XSS/CSRF defenses, RLS, N+1, migrations): [engineering-skills/SKILL.md](engineering-skills/SKILL.md).
-- **Audit-time security checklist & scanners**: [security-audit/SKILL.md](security-audit/SKILL.md).
+- **Audit-time security checklist, delta handbooks & scanners**: [security-audit/SKILL.md](security-audit/SKILL.md) and [security-audit-plus/GAP-MATRIX.md](security-audit-plus/GAP-MATRIX.md).
