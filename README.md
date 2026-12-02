@@ -31,6 +31,14 @@ npm run dev
 
 Open http://localhost:3000. That's it, no environment variables are needed.
 
+### Quick setup prompt (for AI agents)
+
+After cloning, paste this short prompt into your AI coding agent:
+
+```text
+Set up this freshly cloned repo: run `npm install`, copy `.env.example` to `.env.local` (if it doesn't exist yet), run `npx shadcn@latest add --all`, and verify the app starts with `npm run dev`.
+```
+
 ## Scripts
 
 | Command                | What it does                                                                       |
