@@ -198,7 +198,7 @@ For any ticket that changes UI or behavior, run Playwright against the live app 
 
 > **On-Demand Only**: Do **NOT** auto-read these skills on every ticket. Consult [`.agent/skills/SKILL.md`](./.agent/skills/SKILL.md) (master orchestrator) or the matching `SKILL.md` only when explicitly requested by the user or when debugging a complex/unfamiliar issue in that domain.
 
-Skills live in `.agent/skills/` (mirrored to `.claude/skills` via symlink) and are synced from `https://github.com/josiahdev1/skills` via `npm run skills:sync` (and weekly via `.github/workflows/update-skills.yml`). Starter-specific conventions are preserved in [`.agent/skills/NEXTJS_STARTER_OVERRIDES.md`](./.agent/skills/NEXTJS_STARTER_OVERRIDES.md) and this `AGENTS.md`. Local audit reports (`docs/reports/`) are git-ignored.
+Skills live in `.agent/skills/` (mirrored to `.claude/skills` via symlink) and are dynamically synced from `https://github.com/josiahdev1/josiah-dev-skills` via `npm run skills:sync` (and automatically via `.github/workflows/update-skills.yml` daily or on `repository_dispatch`). Starter-specific conventions are preserved in [`.agent/skills/NEXTJS_STARTER_OVERRIDES.md`](./.agent/skills/NEXTJS_STARTER_OVERRIDES.md) and this `AGENTS.md`. Local audit reports (`docs/reports/`) are git-ignored.
 
 ### 1. Which skill to read (when needed on demand)
 

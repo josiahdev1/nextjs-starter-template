@@ -13,24 +13,20 @@ const SKILLS_DEST = path.join(REPO_ROOT, '.agent', 'skills')
 const CLAUDE_SYMLINK = path.join(REPO_ROOT, '.claude', 'skills')
 
 const UPSTREAM_REPO =
-  process.env.SKILLS_REPO || 'https://github.com/josiahdev1/skills.git'
-const FALLBACK_REF = 'v2.0.0'
+  process.env.SKILLS_REPO ||
+  'https://github.com/josiahdev1/josiah-dev-skills.git'
+const DEFAULT_REF = 'main'
 
-const SYNC_FILES = ['SKILL.md']
-const SYNC_DIRS = [
-  'engineering-skills',
-  'frontend-design',
-  'web-backend-engineering',
-  'mobile-engineering',
-  'security-audit',
-  'supabase',
-  'supabase-postgres-best-practices',
-  'supabase-realtime-data',
-  'github-writing-templates',
-  'github-stacked-prs',
-]
+const EXCLUDED_DIRS = new Set([
+  '.git',
+  '.github',
+  'node_modules',
+  'image',
+  'examples',
+  'scripts',
+])
 
-const PRESERVED_LOCAL_FILES = ['NEXTJS_STARTER_OVERRIDES.md']
+const PRESERVED_LOCAL_FILES = new Set(['NEXTJS_STARTER_OVERRIDES.md'])
 
 function parseSemver(tag) {
   const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/.exec(tag)
@@ -57,17 +53,6 @@ function compareSemverDesc(a, b) {
   return pb.prerelease.localeCompare(pa.prerelease)
 }
 
-function resolveRefArg() {
-  const refIdx = process.argv.indexOf('--ref')
-  if (refIdx !== -1 && process.argv[refIdx + 1]) {
-    return process.argv[refIdx + 1]
-  }
-  if (process.env.SKILLS_REF) {
-    return process.env.SKILLS_REF
-  }
-  return null
-}
-
 function resolveLatestTag() {
   try {
     const out = execFileSync(
@@ -88,10 +73,106 @@ function resolveLatestTag() {
     }
   } catch (err) {
     console.warn(
-      `[skills:sync] Could not query remote tags (${err.message}); falling back to ${FALLBACK_REF}.`
+      `[skills:sync] Could not query remote tags (${err.message}); falling back to ${DEFAULT_REF}.`
     )
   }
-  return FALLBACK_REF
+  return DEFAULT_REF
+}
+
+function resolveTargetRef() {
+  const refIdx = process.argv.indexOf('--ref')
+  if (refIdx !== -1 && process.argv[refIdx + 1]) {
+    return process.argv[refIdx + 1]
+  }
+  if (process.argv.includes('--latest-tag')) {
+    return resolveLatestTag()
+  }
+  if (process.env.SKILLS_REF) {
+    return process.env.SKILLS_REF
+  }
+  return DEFAULT_REF
+}
+
+function extractReferencedEntries(skillMdPath) {
+  const referencedDirs = new Set()
+  const referencedFiles = new Set()
+  if (!fs.existsSync(skillMdPath)) {
+    return { referencedDirs, referencedFiles }
+  }
+  const content = fs.readFileSync(skillMdPath, 'utf8')
+  const linkRegex = /\]\(([^)#\s]+)(?:#[^)]*)?\)/g
+  let match
+  while ((match = linkRegex.exec(content)) !== null) {
+    const target = match[1].replace(/^\.\//, '')
+    if (
+      target.startsWith('http://') ||
+      target.startsWith('https://') ||
+      target.startsWith('mailto:') ||
+      target.startsWith('..')
+    ) {
+      continue
+    }
+    const parts = target.split('/')
+    if (parts.length > 1) {
+      referencedDirs.add(parts[0])
+    } else if (parts[0]) {
+      referencedFiles.add(parts[0])
+    }
+  }
+  return { referencedDirs, referencedFiles }
+}
+
+function discoverUpstreamEntries(tmpDir) {
+  const rootSkillMd = path.join(tmpDir, 'SKILL.md')
+  if (!fs.existsSync(rootSkillMd)) {
+    throw new Error('Expected root file "SKILL.md" not found in upstream repo.')
+  }
+
+  const { referencedDirs, referencedFiles } =
+    extractReferencedEntries(rootSkillMd)
+
+  const syncFiles = ['SKILL.md']
+  const syncDirs = []
+
+  const entries = fs.readdirSync(tmpDir, { withFileTypes: true })
+  for (const entry of entries) {
+    const name = entry.name
+    if (entry.isDirectory()) {
+      if (EXCLUDED_DIRS.has(name) || name.startsWith('.')) {
+        continue
+      }
+      const hasSkillMd = fs.existsSync(path.join(tmpDir, name, 'SKILL.md'))
+      if (hasSkillMd || referencedDirs.has(name)) {
+        syncDirs.push(name)
+      }
+    } else if (entry.isFile()) {
+      if (name !== 'SKILL.md' && referencedFiles.has(name)) {
+        syncFiles.push(name)
+      }
+    }
+  }
+
+  syncFiles.sort()
+  syncDirs.sort()
+  return { syncFiles, syncDirs }
+}
+
+function pruneStaleEntries(validFiles, validDirs) {
+  const existing = fs.readdirSync(SKILLS_DEST, { withFileTypes: true })
+  for (const entry of existing) {
+    const name = entry.name
+    if (PRESERVED_LOCAL_FILES.has(name)) {
+      continue
+    }
+    const fullPath = path.join(SKILLS_DEST, name)
+    if (entry.isDirectory() && !validDirs.has(name)) {
+      fs.rmSync(fullPath, { recursive: true, force: true })
+      console.log(`[skills:sync] Removed stale dir:  .agent/skills/${name}/`)
+    } else if (entry.isFile() && !validFiles.has(name)) {
+      fs.rmSync(fullPath, { force: true })
+      console.log(`[skills:sync] Removed stale file: .agent/skills/${name}`)
+    }
+  }
 }
 
 function verifyClaudeSymlink() {
@@ -113,7 +194,7 @@ function verifyClaudeSymlink() {
 }
 
 function main() {
-  const targetRef = resolveRefArg() || resolveLatestTag()
+  const targetRef = resolveTargetRef()
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'josiah-skills-sync-'))
 
   console.log(`[skills:sync] Upstream: ${UPSTREAM_REPO}`)
@@ -135,31 +216,26 @@ function main() {
       { stdio: 'inherit' }
     )
 
+    const { syncFiles, syncDirs } = discoverUpstreamEntries(tmpDir)
+
     fs.mkdirSync(SKILLS_DEST, { recursive: true })
 
-    for (const file of SYNC_FILES) {
+    for (const file of syncFiles) {
       const src = path.join(tmpDir, file)
       const dest = path.join(SKILLS_DEST, file)
-      if (!fs.existsSync(src)) {
-        throw new Error(
-          `Expected root file "${file}" not found in upstream repo.`
-        )
-      }
       fs.copyFileSync(src, dest)
       console.log(`[skills:sync] Synced file: .agent/skills/${file}`)
     }
 
-    for (const dir of SYNC_DIRS) {
+    for (const dir of syncDirs) {
       const src = path.join(tmpDir, dir)
       const dest = path.join(SKILLS_DEST, dir)
-      if (!fs.existsSync(src)) {
-        console.warn(`[skills:sync] Skipping missing upstream folder: ${dir}`)
-        continue
-      }
       fs.rmSync(dest, { recursive: true, force: true })
       fs.cpSync(src, dest, { recursive: true })
       console.log(`[skills:sync] Synced dir:  .agent/skills/${dir}/`)
     }
+
+    pruneStaleEntries(new Set(syncFiles), new Set(syncDirs))
 
     for (const localFile of PRESERVED_LOCAL_FILES) {
       const fullPath = path.join(SKILLS_DEST, localFile)
@@ -170,7 +246,7 @@ function main() {
 
     verifyClaudeSymlink()
     console.log(
-      `[skills:sync] Done! Synced ${SYNC_DIRS.length} skills at ${targetRef}.`
+      `[skills:sync] Done! Synced ${syncDirs.length} directories and ${syncFiles.length} root files at ${targetRef}.`
     )
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
