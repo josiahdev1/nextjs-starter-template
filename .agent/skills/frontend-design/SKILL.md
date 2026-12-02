@@ -32,12 +32,13 @@ Universal UI/UX engineering standards for responsive **web and mobile** interfac
 
 ---
 
-## 2. Report-Only UI/UX Audit (`docs/reports/UI_UX_AUDIT_REPORT.md`)
-When auditing an existing application's UI/UX, **this phase is strictly read-only on UI code**—do **NOT** edit components, layouts, CSS, or styles.
-1. Run the static scanner (`node frontend-design/scripts/ui-ux-scan.cjs <target-dir>`), then open the source code around each candidate and classify it as `confirmed`, `needs_validation`, or `rejected` (a scanner hit is NOT a finding until verified; see [docs/ui-ux-audit/HOW_TO_FIND.md](docs/ui-ux-audit/HOW_TO_FIND.md)).
-2. Work through [docs/ui-ux-audit/CHECKLIST.md](docs/ui-ux-audit/CHECKLIST.md) for areas static analysis cannot see.
-3. Verify `docs/reports/` is in the target's `.gitignore` (add it if needed), then write `docs/reports/UI_UX_AUDIT_REPORT.md` using [docs/ui-ux-audit/REPORT_TEMPLATE.md](docs/ui-ux-audit/REPORT_TEMPLATE.md). Even if there are zero confirmed issues, still write the report with coverage and `"No confirmed issues"`.
-4. Full procedure and limits: [docs/ui-ux-audit/README.md](docs/ui-ux-audit/README.md).
+## 2. Unified UI/UX & Playwright Responsive QA (`docs/reports/UI_UX_AUDIT_REPORT.md`)
+When auditing an existing application's UI/UX, **audit mode is strictly read-only on UI code**—do **NOT** edit components, layouts, CSS, or styles until the user asks to fix approved tickets.
+1. **Static Scan (offline):** Run `node frontend-design/scripts/ui-ux-scan.cjs <target-dir>`, open the source around each candidate, and classify it as `confirmed`, `needs_validation`, or `rejected` (a scanner hit is NOT a finding until verified; see [docs/ui-ux-audit/HOW_TO_FIND.md](docs/ui-ux-audit/HOW_TO_FIND.md)).
+2. **Checklist Coverage:** Work through [docs/ui-ux-audit/CHECKLIST.md](docs/ui-ux-audit/CHECKLIST.md) for areas static analysis cannot see.
+3. **Live Playwright Responsive & Interaction QA (paired with global Playwright skill):** When the user approves starting the app or provides a URL, follow [docs/ui-ux-audit/PLAYWRIGHT_QA.md](docs/ui-ux-audit/PLAYWRIGHT_QA.md) across `320px`–`1920px` viewports (overflow, clipping, touch targets, broken images/assets, button/modal flows, console/network errors, keyboard navigation, reduced motion, and anti-AI-slop screenshot inspection). If the user has not approved running the app, record runtime items as `needs_validation`.
+4. **Write Ticket-Ready Report:** Verify `docs/reports/` is in the target's `.gitignore`, then write `docs/reports/UI_UX_AUDIT_REPORT.md` using [docs/ui-ux-audit/REPORT_TEMPLATE.md](docs/ui-ux-audit/REPORT_TEMPLATE.md) (separate from `security-audit`'s `REPORT.md`). Confirmed `UX-XXX` tickets can be handed directly to any AI coding agent to fix on a branch and re-verify with Playwright.
+5. Full procedure and limits: [docs/ui-ux-audit/README.md](docs/ui-ux-audit/README.md).
 
 ---
 

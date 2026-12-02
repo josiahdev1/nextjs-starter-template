@@ -19,7 +19,8 @@ A reusable, zero-dependency, **strictly report-only** UI/UX checker for web and 
    *(Prints candidates to stdout and creates no files. Pass `--format md --out <target-dir>/docs/reports/UI_UX_AUDIT_REPORT.md` only after verifying `docs/reports/` is in the target's `.gitignore`.)*
 3. **Verify Every Candidate:** Open the source code around each candidate hit and classify it as `confirmed`, `needs_validation`, or `rejected` using [HOW_TO_FIND.md](HOW_TO_FIND.md). **A scanner hit is NOT a finding until verified in source.**
 4. **Complete System Coverage:** Work through [CHECKLIST.md](CHECKLIST.md) for areas static analysis cannot see (navigation, forms, modals, contrast, keyboard traps, screen readers, mobile safe areas, loading/empty/error states).
-5. **Write the Report:** Populate `docs/reports/UI_UX_AUDIT_REPORT.md` using [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md). If there are zero confirmed issues, still write the report with coverage status and `"No confirmed issues"`.
+5. **Live Playwright Responsive QA (Optional — Requires User Permission to Run App/URL):** When the user approves live browser QA (or provides a running URL), pair with your installed Playwright skill and follow [PLAYWRIGHT_QA.md](PLAYWRIGHT_QA.md) across `320px`–`1920px` viewports for overflow, clipping, touch targets, broken images, button/modal interactions, console/network errors, keyboard focus, and screenshot review.
+6. **Write the Ticket-Ready Report:** Populate `docs/reports/UI_UX_AUDIT_REPORT.md` using [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md) so confirmed `UX-XXX` tickets can be handed directly to an AI coding agent for branch-isolated fixes and Playwright re-verification. If there are zero confirmed issues, still write the report with coverage status and `"No confirmed issues"`.
 
 ---
 
