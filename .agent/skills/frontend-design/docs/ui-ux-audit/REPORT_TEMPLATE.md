@@ -36,9 +36,24 @@
 
 ## Findings
 
-| ID | Verdict | Severity | Location (`file:line`) | Rule ID | WCAG | Issue | Recommendation | How to Find / Reproduce |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| UX-001 | `confirmed` | `high` | `src/components/Form.tsx:42` | `UX-A11Y-05` | `1.3.1/3.3.2` | Input uses placeholder only without label. | Add `<label htmlFor="email">` or `aria-label`. | Inspect `Form.tsx:42` or run `ui-ux-scan.cjs`. |
+| ID | Verdict | Severity | Viewport(s) | Location (`file:line`) | Rule / Check | WCAG | Issue | Fix Spec | Playwright / Re-Verify Check |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| UX-001 | `confirmed` | `high` | `320×568`, `390×844` | `src/components/Form.tsx:42` | `UX-A11Y-05` | `1.3.1/3.3.2` | Input uses placeholder only without label. | Add `<label htmlFor="email">` or `aria-label`. | `page.getByLabel('Email')` is visible; `ui-ux-scan.cjs` returns 0 hits. |
+
+---
+
+## Playwright Runtime QA Summary *(when live browser QA was run)*
+- **Target URL:** `<http://localhost:PORT>` *(or `not run — static audit only`)*
+- **Viewports Checked:** `320×568`, `390×844`, `430×932`, `768×1024`, `1280×800`, `1440×900`, `1920×1080`
+- **Console / Page Errors:** `<0 or list>`
+- **Failed Network Requests (`4xx`/`5xx`):** `<0 or list>`
+- **Broken Images (`naturalWidth === 0`):** `<0 or list>`
+- **Horizontal Overflow (`scrollWidth > innerWidth`):** `<0 or affected viewports>`
+- **Reduced Motion (`prefers-reduced-motion: reduce`):** `pass` | `fail` | `not run`
+- **Screenshots:** `docs/reports/screenshots/`
+
+### AI-Agent Fix Ticket Handoff
+> Hand this file to any coding agent with: *"Fix confirmed tickets `UX-001`..`UX-NNN` from `docs/reports/UI_UX_AUDIT_REPORT.md` on a new branch, then re-run Playwright across all affected viewports to verify zero regressions."*
 
 ---
 
