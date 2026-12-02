@@ -193,7 +193,19 @@ Do not end the run before one of exactly two terminal states: (a) all Phase 6 ar
 
 ## Next.js + Supabase Companions & Automation
 
-> **Upstream Attribution:** Based on and synced with **Cloudflare** ([`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill)), extended with local multi-stack website/system safety checks and automation.
+> **Upstream Attribution:** Based on and synced with **Cloudflare** ([`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill)), extended with Trail of Bits-inspired variant analysis, OWASP ASVS 5.0 / CVSS v4.0 standards gating, multi-stack website/system safety handbooks, and read-only automation.
+
+### Extended Security Handbooks (`../security-audit-plus/`)
+Use these alongside the 14 upstream Cloudflare handbooks during threat modeling, hunting, variant sweeps, and verification (see [GAP-MATRIX.md](../security-audit-plus/GAP-MATRIX.md)):
+- [THREAT-MODEL-AND-ATTACK-SURFACE.md](../security-audit-plus/THREAT-MODEL-AND-ATTACK-SURFACE.md) — Assets, trust boundaries, STRIDE per boundary, and role × resource × action authorization matrix.
+- [VARIANT-ANALYSIS.md](../security-audit-plus/VARIANT-ANALYSIS.md) — Mandatory repo-wide sibling sweep after every confirmed finding.
+- [INSECURE-DEFAULTS.md](../security-audit-plus/INSECURE-DEFAULTS.md) — Fail-open audit for auth middleware, JWTs, CORS, webhooks, rate limiters, cookies, CSP, and cloud/Supabase policies.
+- [DIFFERENTIAL-AND-HISTORY.md](../security-audit-plus/DIFFERENTIAL-AND-HISTORY.md) — Full Git history secret sweep, differential regression review, and optional `gitleaks`/`semgrep` integration.
+- [SUPPLY-CHAIN-AND-CI.md](../security-audit-plus/SUPPLY-CHAIN-AND-CI.md) — Lockfile audits, install scripts, GitHub Actions SHA pinning, `pull_request_target`, script injection, and AI workflow prompt injection.
+- [STANDARDS-AND-FALSE-POSITIVE-GATE.md](../security-audit-plus/STANDARDS-AND-FALSE-POSITIVE-GATE.md) — OWASP ASVS 5.0 (verified-only), CVSS v4.0 vector scoring, 5-point refutation gate, and lifecycle mapping (`confirmed` / `needs_validation` / `refuted` → `rejected`).
+- [SECRETS-AND-DATA-LEAKS.md](../security-audit-plus/SECRETS-AND-DATA-LEAKS.md) — Hardcoded keys, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_*`/`VITE_*`/`EXPO_PUBLIC_*`, `.env` tracking, over-fetching, debug leaks, and mandatory secret redaction (`first4...last2`, length, `file:line`).
+- [INJECTION-AUTH-AND-LOGIC.md](../security-audit-plus/INJECTION-AUTH-AND-LOGIC.md) — XSS, SQL/NoSQL/command/template injection, SSRF, open redirects, path traversal, deserialization, mass assignment, IDOR/BOLA/BFLA, CSRF, OAuth/PKCE, and TOCTOU/race conditions.
+- [PLATFORM-SPECIFIC.md](../security-audit-plus/PLATFORM-SPECIFIC.md) — Stack-specific checklists for Supabase, Next.js, Cloudflare Workers/Pages, Expo/mobile, Laravel/PHP, and LLM/AI apps (OWASP LLM Top 10).
 
 ### Website & Full-System Safety Coverage
 When auditing any web, mobile, or API codebase, systematically verify and harden these trust boundaries directly from source code (never hardcode synthetic targets):
