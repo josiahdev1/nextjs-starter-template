@@ -79,6 +79,7 @@ The root directory contains 14 domain-specific security audit handbooks used dur
 | [SECRETS-AND-DATA-LEAKS.md](../security-audit-plus/SECRETS-AND-DATA-LEAKS.md) | Hardcoded secrets, client-exposed env vars, `.env` tracking, over-fetching, open buckets, and redaction. |
 | [INJECTION-AUTH-AND-LOGIC.md](../security-audit-plus/INJECTION-AUTH-AND-LOGIC.md) | XSS, SQL/NoSQL/command/template injection, SSRF, open redirects, IDOR/BOLA/BFLA, OAuth/PKCE, and TOCTOU. |
 | [PLATFORM-SPECIFIC.md](../security-audit-plus/PLATFORM-SPECIFIC.md) | Supabase, Next.js, Cloudflare Workers/Pages, Expo/mobile, Laravel/PHP, and OWASP LLM Top 10 checklists. |
+| [DYNAMIC-BROWSER-AUDIT.md](../security-audit-plus/DYNAMIC-BROWSER-AUDIT.md) | Opt-in live localhost dynamic verification pairing Chrome DevTools + Playwright (multi-role RBAC/IDOR, network/cookies/headers). |
 
 ---
 

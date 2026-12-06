@@ -41,8 +41,9 @@ Inspect repository manifests directly—never guess the stack from memory. For *
 2. **Static Read-Only Scan** (`node security-audit/engine-scanner.cjs <target-dir>`)
 3. **Cloudflare 6-Phase Security Audit** ([security-audit/SKILL.md](security-audit/SKILL.md))
 4. **Delta Security Passes** ([security-audit-plus/VARIANT-ANALYSIS.md](security-audit-plus/VARIANT-ANALYSIS.md), [INSECURE-DEFAULTS.md](security-audit-plus/INSECURE-DEFAULTS.md), [DIFFERENTIAL-AND-HISTORY.md](security-audit-plus/DIFFERENTIAL-AND-HISTORY.md), [SUPPLY-CHAIN-AND-CI.md](security-audit-plus/SUPPLY-CHAIN-AND-CI.md), [STANDARDS-AND-FALSE-POSITIVE-GATE.md](security-audit-plus/STANDARDS-AND-FALSE-POSITIVE-GATE.md))
-5. **Opt-In CodeRabbit CLI Review** (external [`coderabbitai/skills`](https://github.com/coderabbitai/skills); human opt-in + pre-flight secret gate required; default NO)
-6. **Report-Only UI/UX Audit** ([frontend-design/SKILL.md](frontend-design/SKILL.md)) and **QA Handoff** (CodeRabbit Verify `@coderabbitai verify` on PR + manual checklist for unverified viewport/keyboard/RLS items)
+5. **Opt-In Live Localhost Dynamic Verification** ([security-audit-plus/DYNAMIC-BROWSER-AUDIT.md](security-audit-plus/DYNAMIC-BROWSER-AUDIT.md) — pairs **Chrome DevTools** + **Playwright** against `http://localhost:<port>` with dummy test accounts only to verify multi-role RBAC/IDOR, live network/RSC payloads, cookies, storage, and security headers)
+6. **Opt-In CodeRabbit CLI Review** (synced [`coderabbitai/skills`](https://github.com/coderabbitai/skills); human opt-in + pre-flight secret gate required; default NO)
+7. **Report-Only UI/UX & Live Playwright Responsive QA** ([frontend-design/SKILL.md](frontend-design/SKILL.md) + [frontend-design/docs/ui-ux-audit/PLAYWRIGHT_QA.md](frontend-design/docs/ui-ux-audit/PLAYWRIGHT_QA.md)) and **QA Handoff** (CodeRabbit Verify `@coderabbitai verify` on PR + manual checklist for unverified viewport/keyboard/RLS items)
 
 ## Two-Phase Audit & Remediation Flow
 
