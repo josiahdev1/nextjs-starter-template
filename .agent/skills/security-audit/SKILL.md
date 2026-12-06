@@ -206,6 +206,7 @@ Use these alongside the 14 upstream Cloudflare handbooks during threat modeling,
 - [SECRETS-AND-DATA-LEAKS.md](../security-audit-plus/SECRETS-AND-DATA-LEAKS.md) — Hardcoded keys, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_*`/`VITE_*`/`EXPO_PUBLIC_*`, `.env` tracking, over-fetching, debug leaks, and mandatory secret redaction (`first4...last2`, length, `file:line`).
 - [INJECTION-AUTH-AND-LOGIC.md](../security-audit-plus/INJECTION-AUTH-AND-LOGIC.md) — XSS, SQL/NoSQL/command/template injection, SSRF, open redirects, path traversal, deserialization, mass assignment, IDOR/BOLA/BFLA, CSRF, OAuth/PKCE, and TOCTOU/race conditions.
 - [PLATFORM-SPECIFIC.md](../security-audit-plus/PLATFORM-SPECIFIC.md) — Stack-specific checklists for Supabase, Next.js, Cloudflare Workers/Pages, Expo/mobile, Laravel/PHP, and LLM/AI apps (OWASP LLM Top 10).
+- [DYNAMIC-BROWSER-AUDIT.md](../security-audit-plus/DYNAMIC-BROWSER-AUDIT.md) — Opt-in live **localhost** dynamic verification pairing Chrome DevTools + Playwright (multi-role RBAC/IDOR, live network/RSC payloads, cookies, storage, headers, and `needs_validation` → `confirmed` promotion).
 
 ### Website & Full-System Safety Coverage
 When auditing any web, mobile, or API codebase, systematically verify and harden these trust boundaries directly from source code (never hardcode synthetic targets):
