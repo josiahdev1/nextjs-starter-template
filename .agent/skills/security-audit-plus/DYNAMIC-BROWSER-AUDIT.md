@@ -77,3 +77,21 @@ For every static `needs_validation` item tested live against `http://localhost:<
    - ASVS 5.0 / CVSS v4.0 metadata recorded in `docs/reports/FINDINGS-DETAIL.md` and `docs/reports/findings-extensions.md`
 2. **If live control blocks the path AND source confirms it:** Mark `"verdict": "rejected"` with the exact observed evidence in `reason`.
 3. **Re-validate:** Run `node <skills-dir>/security-audit/validate-findings.cjs docs/reports/findings.json` so Run B's guards pass cleanly.
+
+---
+
+## 7. Multi-Role Swarm Playbook (`/teamwork` / `/swarm`)
+
+When running in an IDE with built-in swarm/teamwork support (e.g., Antigravity `/teamwork` or `/swarm`), split a live localhost audit across **4 parallel workers** while keeping `docs/reports/` strictly parent/coordinator-owned:
+
+| Worker | Scope & Tools | Output Returned to Coordinator |
+| :--- | :--- | :--- |
+| **`static-auditor`** | `engine-scanner.cjs`, Cloudflare `security-audit/SKILL.md`, and `security-audit-plus/` delta handbooks (variant sweep, fail-open, history, CI/supply chain). | Candidate findings + `coverage-ledger.json` units + `findings-extensions.md` ASVS/CVSS data. |
+| **`role-anon`** | Unauthenticated browser context via Chrome DevTools + Playwright against `http://localhost:<port>`. Checks protected routes/APIs/Server Actions (`401`/`403`), SSR/RSC payload leaks, security headers, and CORS reflection. | Confirmed/rejected unauthenticated findings with HTTP status & redacted response evidence. |
+| **`role-user-idor`** | Two isolated contexts (`User A`, `User B`) via Playwright + Chrome DevTools. Tests cross-tenant IDOR & Supabase RLS isolation, `Set-Cookie` flags (`HttpOnly`/`Secure`/`SameSite`), `localStorage`/`sessionStorage` secrets, and post-logout session replay. | Confirmed/rejected tenant-isolation & session findings with exact endpoints and redacted proof. |
+| **`role-staff-qa`** | Authenticated Staff/Admin context + standard User attempting Staff routes (BFLA check), plus live Playwright responsive QA ([../frontend-design/docs/ui-ux-audit/PLAYWRIGHT_QA.md](../frontend-design/docs/ui-ux-audit/PLAYWRIGHT_QA.md)) across `320`/`390`/`768`/`1440px`, keyboard focus, and zero console/network errors. | Confirmed BFLA findings + ticket-ready `UX-XXX` items for `docs/reports/UI_UX_AUDIT_REPORT.md`. |
+
+**Coordinator Rules:**
+- Only the coordinator writes shared files in `docs/reports/` (`REPORT.md`, `FINDINGS-DETAIL.md`, `NEEDS-VALIDATION.md`, `findings.json`, `coverage-ledger.json`, `run-metadata.json`, `findings-extensions.md`, `UI_UX_AUDIT_REPORT.md`).
+- Never test against production or real user data — `http://localhost:<port>` with dummy test accounts only.
+- Always run `validate-findings.cjs` and `validate-coverage-ledger.cjs` before finishing.
