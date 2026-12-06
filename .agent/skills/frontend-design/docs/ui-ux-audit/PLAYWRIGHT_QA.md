@@ -6,8 +6,11 @@
 
 ## Operating Rule (Read-Only QA vs. Fix Pass)
 
+- **Browser Mode Choice (Ask Before Running):**
+  - **Headed (Visible Chrome — Recommended for Visual Debugging):** Run Playwright with `--headed` (`headless: false`) and/or pair with **Chrome DevTools MCP** (`chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`) so the user can watch every viewport, click, focus ring, and layout check live.
+  - **Headless (Fast Automated):** Run non-interactively in headless mode when visual watching is not requested.
 - **QA Audit Mode (Default / Run A when user explicitly approves starting the app or gives a URL):**
-  - Strictly **read-only on source code**. Launch the app locally (or open the provided preview URL) in headless Playwright, run all checks below, capture screenshots into `docs/reports/screenshots/` (inside `.gitignore`d `docs/reports/`), and write ticket-ready findings (`UX-001`, `UX-002`, ...) into `docs/reports/UI_UX_AUDIT_REPORT.md`.
+  - Strictly **read-only on source code**. Launch the app locally (or open the provided preview URL) in Playwright / Chrome DevTools, run all checks below, capture screenshots into `docs/reports/screenshots/` (inside `.gitignore`d `docs/reports/`), and write ticket-ready findings (`UX-001`, `UX-002`, ...) into `docs/reports/UI_UX_AUDIT_REPORT.md`.
   - If the user has **not** approved starting the app, do **not** start it — list these checks under `## Needs Validation (Runtime Checks)`.
 - **Fix & Re-Verify Mode (Ticket Handoff):**
   - When the user hands `docs/reports/UI_UX_AUDIT_REPORT.md` to an AI coding agent to fix approved `UX-XXX` tickets, work on a dedicated branch, fix **only** confirmed `UX-XXX` items, and **re-run Playwright** on every affected viewport to prove zero regressions before closing each ticket.
@@ -62,6 +65,10 @@ Use Playwright user-visible locators (`getByRole`, `getByLabel`, `getByText`) an
    - Press `Tab` / `Shift+Tab` across interactive controls; confirm visible focus indicator (`focus-visible`) on every control and zero keyboard traps.
 4. **Reduced-Motion Emulation:**
    - Emulate `prefers-reduced-motion: reduce` and confirm animations, transitions, and 3D loops pause or disable cleanly while interactive controls remain usable.
+5. **Chrome DevTools Performance & Memory Checks (when Chrome DevTools MCP is available):**
+   - Run **`a11y-debugging`** for ARIA, contrast, and semantic landmarks.
+   - Run **`debug-optimize-lcp`** on primary landing/dashboard routes to flag slow Largest Contentful Paint or render-blocking assets.
+   - Run **`memory-leak-debugging`** across 5–10 SPA/admin route or modal open/close cycles to verify zero detached-DOM memory leaks.
 
 ---
 
