@@ -135,32 +135,34 @@ Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to you
 
 All agent skills from [`josiahdev1/josiah-dev-skills`](https://github.com/josiahdev1/josiah-dev-skills) are dynamically synced into `.agent/skills/` (mirrored to `.claude/skills/` via symlink) with [`.agent/skills/SKILL.md`](./.agent/skills/SKILL.md) as the master orchestrator, and [`AGENTS.md`](./AGENTS.md) + [`.agent/skills/NEXTJS_STARTER_OVERRIDES.md`](./.agent/skills/NEXTJS_STARTER_OVERRIDES.md) preserving Next.js 16 + Tailwind v4 OKLCH + `base-nova` shadcn/ui rules:
 
-| Skill                              | Purpose                                                                                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `SKILL.md` (orchestrator)          | Master router across all skills and Run A / Run B security & UI/UX audit workflows (`docs/reports/` is git-ignored)                        |
-| `frontend-design`                  | Mandatory `shadcn/ui` First architecture, card/grid layout guardrails, OKLCH theme tokens, responsive UI standards & UI/UX scanner         |
-| `engineering-skills`               | Architecture, Server/Client boundaries, input validation, DevOps, performance, and testing practices                                       |
-| `web-backend-engineering`          | API design, auth, rate limiting, queues, observability, and backend reliability                                                            |
-| `mobile-engineering`               | Cross-platform mobile UX, offline sync, native performance, and release engineering                                                        |
-| `supabase`                         | Official Supabase docs lookup, Auth (`getUser`, SSR cookies), RLS security checklist, Edge Functions, Storage, CLI & MCP                   |
-| `supabase-postgres-best-practices` | Postgres schema design, query optimization, indexes, connection pooling, and RLS performance                                               |
-| `supabase-realtime-data`           | Realtime subscription patterns and `supabase_realtime` publication setup                                                                   |
-| `security-audit`                   | Defensive 6-phase security review workflow, threat handbooks, and read-only scanner (`engine-scanner.cjs`)                                 |
-| `security-audit-plus`              | Delta security handbooks: threat modeling, variant analysis, insecure defaults, Git history/differential, supply chain & CI                |
-| `code-review`                      | Opt-in CodeRabbit CLI code reviews, local/PR fix prompts, and review output interpretation                                                 |
-| `autofix`                          | Safely review and apply CodeRabbit PR review-thread feedback from GitHub with per-change approval                                          |
-| `coderabbit-config`                | Create, update, or validate `.coderabbit.yaml` repository configuration via the official CLI (reference config in `docs/.coderabbit.yaml`) |
-| `coderabbit-secure`                | Triage CodeRabbit Deep Scan findings and secrets, prioritize fixes, and manage security scans via hosted MCP                               |
-| `coderabbit-setup`                 | Onboard, reconnect, or diagnose CodeRabbit CLI and MCP setups                                                                              |
-| `github-writing-templates`         | High-signal PR descriptions, TDDs/RFCs, issue templates, release notes, and changelogs                                                     |
-| `github-stacked-prs`               | Splitting large changes into clean, reviewable stacked pull requests with `gh-stack`                                                       |
+| Skill                              | Purpose                                                                                                                                      |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SKILL.md` (orchestrator)          | Master router across all skills and Run A / Run B security & UI/UX audit workflows (`docs/reports/` is git-ignored)                          |
+| `josiah-audit` (`/josiah-audit`)   | One-command Run A full-stack & security audit (`v3.1.1`): auto-detects stack, loads required skills, read-only on source code                |
+| `josiah-fix` (`/josiah-fix`)       | One-command Run B remediation & re-verification (`v3.1.1`): fixes only confirmed Run A findings on a new branch with Before/After scoreboard |
+| `frontend-design`                  | Mandatory `shadcn/ui` First architecture, card/grid layout guardrails, OKLCH theme tokens, responsive UI standards & UI/UX scanner           |
+| `engineering-skills`               | Architecture, Server/Client boundaries, input validation, DevOps, performance, and testing practices                                         |
+| `web-backend-engineering`          | API design, auth, rate limiting, queues, observability, and backend reliability                                                              |
+| `mobile-engineering`               | Cross-platform mobile UX, offline sync, native performance, and release engineering                                                          |
+| `supabase`                         | Official Supabase docs lookup, Auth (`getUser`, SSR cookies), RLS security checklist, Edge Functions, Storage, CLI & MCP                     |
+| `supabase-postgres-best-practices` | Postgres schema design, query optimization, indexes, connection pooling, and RLS performance                                                 |
+| `supabase-realtime-data`           | Realtime subscription patterns and `supabase_realtime` publication setup                                                                     |
+| `security-audit`                   | Defensive 6-phase security review workflow, threat handbooks, and read-only scanner (`engine-scanner.cjs`)                                   |
+| `security-audit-plus`              | Delta security handbooks: threat modeling, variant analysis, insecure defaults, Git history/differential, supply chain & CI                  |
+| `code-review`                      | Opt-in CodeRabbit CLI code reviews, local/PR fix prompts, and review output interpretation                                                   |
+| `autofix`                          | Safely review and apply CodeRabbit PR review-thread feedback from GitHub with per-change approval                                            |
+| `coderabbit-config`                | Create, update, or validate `.coderabbit.yaml` repository configuration via the official CLI (reference config in `docs/.coderabbit.yaml`)   |
+| `coderabbit-secure`                | Triage CodeRabbit Deep Scan findings and secrets, prioritize fixes, and manage security scans via hosted MCP                                 |
+| `coderabbit-setup`                 | Onboard, reconnect, or diagnose CodeRabbit CLI and MCP setups                                                                                |
+| `github-writing-templates`         | High-signal PR descriptions, TDDs/RFCs, issue templates, release notes, and changelogs                                                       |
+| `github-stacked-prs`               | Splitting large changes into clean, reviewable stacked pull requests with `gh-stack`                                                         |
 
 To sync all skills in `.agent/skills/` with the latest `main` of [`josiahdev1/josiah-dev-skills`](https://github.com/josiahdev1/josiah-dev-skills) (zero Docker, pure Node.js + Git; automatically discovers new skills, prunes removed ones, and preserves `NEXTJS_STARTER_OVERRIDES.md`):
 
 ```bash
 npm run skills:sync                    # sync latest main (default)
 npm run skills:sync -- --latest-tag    # sync latest semver release tag
-npm run skills:sync -- --ref v3.0.1    # sync a specific branch or tag
+npm run skills:sync -- --ref v3.1.1    # sync a specific branch or tag
 ```
 
 ## Working with AI agents (automatic ticket workflow)
