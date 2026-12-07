@@ -318,10 +318,10 @@ const starterInventoryStats = [
   },
   {
     label: 'Bundled Agent Skills',
-    badge: 'josiah-dev-skills',
+    badge: 'josiah-dev-skills v3.1.1',
     value: 'All Upstream Skills',
     detail:
-      'SKILL.md orchestrator + frontend, engineering, backend, mobile, Supabase, Postgres, Realtime, security (+ delta), CodeRabbit & GitHub workflows',
+      'SKILL.md orchestrator, /josiah-audit & /josiah-fix, frontend, engineering, backend, mobile, Supabase, security (+ delta), CodeRabbit & GitHub workflows',
   },
   {
     label: 'App Routes & API',

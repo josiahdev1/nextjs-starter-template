@@ -47,6 +47,8 @@ Inspect repository manifests directly—never guess the stack from memory. For *
 
 ## Two-Phase Audit & Remediation Flow
 
+> **Zero-Extra-Slash-Command Activation (`v3.1.1`):** Once synced globally (`node scripts/sync-global-skills.cjs`), invoke **`/josiah-audit`** (Run A) or **`/josiah-fix`** (Run B) directly — no copy-pasting and no extra `/chrome-devtools` or `/swarm` chips needed. Reading `SKILL.md`, `josiah-audit/SKILL.md`, or `josiah-fix/SKILL.md` **explicitly authorizes** the agent to auto-load installed Chrome DevTools skills (`chrome-devtools`, `cookie-debugging`, `a11y-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `troubleshooting`) and `playwright`, and to call the `swarm` tool whenever you approve parallel multi-role live localhost verification.
+
 ### Run A — Audit & Reports Only (Read-Only on Source Code)
 1. **Auto-Detect Stack**: Inspect the workspace directly to detect web, mobile, backend, full-stack, and Supabase stacks, then load sub-skills on demand from the routing matrix below.
 2. **Prepare `docs/reports/`**: Add `docs/reports/` to the target project's `.gitignore` and verify it is ignored (`git check-ignore docs/reports/`).
@@ -65,6 +67,8 @@ Inspect repository manifests directly—never guess the stack from memory. For *
 
 | Task / Trigger | Primary Skill | Companion Skills |
 | :--- | :--- | :--- |
+| One-command Run A full-stack & security audit (`/josiah-audit`, zero copy-paste, auto-activates Chrome DevTools, Playwright & Swarm when approved) | [josiah-audit/SKILL.md](josiah-audit/SKILL.md) | [security-audit/SKILL.md](security-audit/SKILL.md), [security-audit-plus/GAP-MATRIX.md](security-audit-plus/GAP-MATRIX.md), [frontend-design/SKILL.md](frontend-design/SKILL.md) |
+| One-command Run B remediation & before/after verification (`/josiah-fix`, fixes only `confirmed` findings on a new branch) | [josiah-fix/SKILL.md](josiah-fix/SKILL.md) | [engineering-skills/SKILL.md](engineering-skills/SKILL.md), [security-audit/SKILL.md](security-audit/SKILL.md) |
 | Universal full-stack engineering, architecture, Server/Client boundaries, API security, Zod/schema validation, RBAC, secrets, redirects, CI/CD, testing | [engineering-skills/SKILL.md](engineering-skills/SKILL.md) | [web-backend-engineering/SKILL.md](web-backend-engineering/SKILL.md), [security-audit/SKILL.md](security-audit/SKILL.md) |
 | Multi-stack web & backend APIs (Next.js, React, Vue, Svelte, Laravel/PHP, Node/NestJS, Python/FastAPI, ASP.NET Core, REST/RPC/GraphQL, SQL/MySQL/Postgres/MongoDB, auth/sessions, caching, queues, rate limiting) | [web-backend-engineering/SKILL.md](web-backend-engineering/SKILL.md) | [engineering-skills/SKILL.md](engineering-skills/SKILL.md), [security-audit/SKILL.md](security-audit/SKILL.md) |
 | Mobile apps (React Native / Expo, Flutter, iOS, Android, offline/local state, Keychain/Keystore, deep links, camera/GPS/permissions, hardware APIs, 60/120fps performance, release builds) | [mobile-engineering/SKILL.md](mobile-engineering/SKILL.md) | [frontend-design/SKILL.md](frontend-design/SKILL.md), [security-audit/SKILL.md](security-audit/SKILL.md) |

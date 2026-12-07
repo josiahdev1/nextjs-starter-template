@@ -205,6 +205,8 @@ Skills live in `.agent/skills/` (mirrored to `.claude/skills` via symlink) and a
 | Skill                              | Read it on demand for                                                                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SKILL.md` (root orchestrator)     | Master router across all bundled skills, Run A / Run B audit workflows, and multi-domain tasks (alongside `.agent/rules/ticket-workflow.md` & `/ticket`) |
+| `josiah-audit` (`/josiah-audit`)   | One-command Run A full-stack & security audit (`v3.1.1`): read-only on source code, writes `docs/reports/`                                               |
+| `josiah-fix` (`/josiah-fix`)       | One-command Run B security remediation & re-verification (`v3.1.1`): fixes only confirmed Run A findings on a dedicated branch                           |
 | `frontend-design`                  | Complex `.tsx` UI components, layouts, card grids, forms, or dashboards (`shadcn/ui` First Rule)                                                         |
 | `engineering-skills`               | Architecture (RSC, Server Actions, Route Handlers), data modeling, caching, background jobs, CI/CD and deployment, performance, testing, code review     |
 | `web-backend-engineering`          | REST/GraphQL/RPC API design, auth, rate limiting, queues, observability, and backend reliability                                                         |
