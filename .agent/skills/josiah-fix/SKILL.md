@@ -51,11 +51,12 @@ The user invoked `/josiah-fix` specifically so they do **not** have to type `/ch
 - For each fix: make the smallest change at the last trusted decision point, add or update a regression test, and commit separately with a clear message.
 - **Database:** Never apply migrations or alter RLS/policies on a live database. Write migration files only for the user to review.
 - **UI:** No visual or styling changes. Minimal component edits are allowed only when a security fix requires it (e.g., preventing XSS). Do not act on UI/UX report items.
+- **Live-Target Findings:** If a fix touches a route or config tested against an owner-authorized `live` target, note in the commit message that it needs re-verification against `live` before deploy — never run destructive re-tests against `live` as part of the fix itself.
 - **Dependencies:** Do not install new dependencies without asking the user first.
 
 ### 4. Verify Honestly
 - Re-run lint, typecheck, tests, and build and compare against the baseline. Never disable lint rules, loosen `tsconfig`, skip tests, or delete tests to get green. Report pre-existing and unfixable failures as they are.
-- If live localhost testing is approved, re-run live verification against `http://localhost:<port>` using dummy test accounts (**never** production) in **Headed** (visible Chrome via Chrome DevTools + Playwright `--headed` / `headless: false`) or **Headless** mode (single-agent or parallel Swarm workers) so the user can watch logins and verify every fixed security finding, CRUD/RBAC regression (`0 leftover DB rows`), cookies, a11y, LCP, and SPA heap memory.
+- If local or live dynamic testing is approved, re-run verification — `local` against `http://127.0.0.1:<port>`, `live` only via non-destructive boundary probes against the authorized URL — using dummy test accounts (**never** production data) in **Headed** (visible Chrome via Chrome DevTools + Playwright `--headed` / `headless: false`) or **Headless** mode (single-agent or parallel Swarm workers) so the user can watch logins and verify every fixed security finding, CRUD/RBAC regression (`0 leftover DB rows`), cookies, a11y, LCP, and SPA heap memory.
 
 ### 5. Summary, Quality Gates & Handoff
 - **Start the final response with a Severity Scoreboard:**
@@ -64,7 +65,8 @@ The user invoked `/josiah-fix` specifically so they do **not** have to type `/ch
   - TypeScript (`tsc --noEmit`)
   - Lint
   - Unit & Regression Test Suites
-  - Live Route & RBAC Integration (passed count + `0 leftover DB rows` when live localhost testing was enabled)
+  - Local Route & RBAC Integration (passed count + `0 leftover DB rows` when enabled)
+  - Live-Target Boundary Re-checks (when enabled)
   - Production Build (`npm run build`)
   - Live Chrome DevTools Checks (`chrome-devtools`, `cookie-debugging`, `a11y-debugging`, `debug-optimize-lcp`, `memory-leak-debugging` when enabled)
 - Then show:

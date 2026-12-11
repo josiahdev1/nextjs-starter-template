@@ -36,29 +36,31 @@ The user invoked `/josiah-audit` specifically so they do **not** have to type `/
 
 ## Execution Steps (Run A)
 
-### 1. Protect `docs/reports/`
+### 1. Protect `docs/reports/` & Confirm Targets
 - Add `docs/reports/` to this project's `.gitignore` (create `.gitignore` if needed) and verify with `git check-ignore docs/reports/`. If it is not ignored, **STOP** and tell the user.
+- Record the `local` target (`http://127.0.0.1:<port>`) and optional `live` target in `docs/reports/run-metadata.json`.
+- **Mandatory `live` Gate:** Before any probe touches a `live` URL, require explicit user confirmation that they own or are authorized to test that domain (recorded in `run-metadata.json`). If not confirmed, refuse to probe `live` and state why.
 
-### 2. Security Audit (Offline Static + Opt-In Live Localhost Dynamic)
+### 2. Security Audit (Offline Static + Dual-Target `local` / Owner-Authorized `live`)
 Follow this exact order:
-1. **Threat Model:** Use `<skills-dir>/security-audit-plus/GAP-MATRIX.md` and `THREAT-MODEL-AND-ATTACK-SURFACE.md`.
+1. **Threat Model:** Use `<skills-dir>/security-audit-plus/GAP-MATRIX.md`, `THREAT-MODEL-AND-ATTACK-SURFACE.md`, and `AUTHORIZED-DUAL-TARGET-PENTEST.md`.
 2. **Read-Only Static Scan:** Run `node <skills-dir>/security-audit/engine-scanner.cjs <this-project>`.
-3. **Cloudflare 6-Phase Audit:** Follow `<skills-dir>/security-audit/SKILL.md` in chunks by area, tracking progress in `docs/reports/coverage-ledger.json`.
+3. **Cloudflare 6-Phase Audit:** Follow `<skills-dir>/security-audit/SKILL.md` in chunks by area, tracking progress in `docs/reports/coverage-ledger.json` (one module alongside route-tier, Supabase, GitHub/history, and app-surface checks).
 4. **Delta Passes (`<skills-dir>/security-audit-plus/`):**
    - Variant sweep (`VARIANT-ANALYSIS.md`)
    - Insecure-defaults pass (`INSECURE-DEFAULTS.md`)
-   - History/differential review (`DIFFERENTIAL-AND-HISTORY.md` — run `gitleaks`/`semgrep` only if already installed locally via safe `--version` check)
+   - History/differential & GitHub secret sweep (`DIFFERENTIAL-AND-HISTORY.md`, `AUTHORIZED-DUAL-TARGET-PENTEST.md` §4 — run `gitleaks`/`semgrep` only if already installed locally via safe `--version` check)
    - Supply chain & CI (`SUPPLY-CHAIN-AND-CI.md` — run lockfile audits only if installed AND user approves network use)
    - Standards & refutation gate (`STANDARDS-AND-FALSE-POSITIVE-GATE.md`)
-5. **Opt-In Live Localhost Dynamic & Regression Verification:** Ask the user:
-   - Whether to run live dynamic browser checks against `http://localhost:<port>` using dummy test accounts (**never** production),
-   - Whether to run **Headed** (visible Chrome window via Chrome DevTools + Playwright `--headed` / `headless: false` so the user can watch logins and inspect live) or **Headless**, and
-   - Whether to run single-agent or parallel **Swarm** workers (`static-auditor`, `role-anon`, `role-user-idor`, `role-staff-qa`).
-   - If approved and Chrome DevTools / Playwright are available, follow `<skills-dir>/security-audit-plus/DYNAMIC-BROWSER-AUDIT.md` using all installed Chrome DevTools skills (`chrome-devtools`, `cookie-debugging`, `a11y-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `troubleshooting`) plus isolated multi-role Playwright contexts to run full CRUD + RBAC/IDOR regressions (`0 leftover DB rows`), inspect live network/RSC payloads, cookies, storage, headers, CORS, LCP, and SPA heap memory, and promote `needs_validation` items to `confirmed` or `rejected`. Otherwise stay strictly offline and record runtime blockers as `needs_validation`.
+5. **Dual-Target Dynamic & Regression Verification (`local` + Opt-In Owner-Authorized `live`):**
+   - Follow `<skills-dir>/security-audit-plus/AUTHORIZED-DUAL-TARGET-PENTEST.md` and `DYNAMIC-BROWSER-AUDIT.md` for full privilege-tier route enumeration (`public/guest`, `user`, `admin`/`system-owner`), Supabase RLS/key/storage/RPC checks, exposed `.env`/`.git`/debug/sourcemap checks, and safe detection-only SQLi/app-surface checks.
+   - Ask the user whether to run **Headed** (visible Chrome window via Chrome DevTools + Playwright `--headed` / `headless: false`) or **Headless**, and whether to run single-agent or parallel **Swarm** workers (`static-auditor`, `role-anon`, `role-user-idor`, `role-staff-qa`).
+   - On `live` targets, enforce the Authorization & Safe-Execution Gate strictly: non-destructive/boundary checks only, throttled with `429` backoff, scope-locked, zero data mutation or account floods.
+   - On `local` targets, use dummy test accounts only (`0 leftover DB rows`). Promote `needs_validation` items to `confirmed` or `rejected` with concrete `file:line` or redacted request/response evidence.
 
 **Report Outputs in `docs/reports/`:**
-- `REPORT.md` (MUST start with `## Detected Stack` listing exact evidence file paths)
-- `FINDINGS-DETAIL.md`
+- `REPORT.md` (MUST start with `## Detected Stack` listing exact evidence file paths and `## Targets Tested` listing `local`/`live` and authorization confirmation)
+- `FINDINGS-DETAIL.md` (structured by Severity, Target `Local`/`Live`/`Supabase`/`GitHub`, Affected route/table/file + role, Vulnerability type, Proof/evidence, Exact fix)
 - `NEEDS-VALIDATION.md`
 - `findings.json`
 - `coverage-ledger.json`
@@ -86,4 +88,5 @@ Follow this exact order:
 - Print a QA handoff checklist covering CodeRabbit Verify (`@coderabbitai verify` on a PR) and explicitly mark `320/390/768/1440px` viewports, keyboard navigation, and Supabase RLS cross-tenant isolation tests as `"unverified in CodeRabbit Verify"` unless verified locally via Playwright.
 - **Start the final response with a Severity Scoreboard:**
   `Confirmed: Critical X | High Y | Medium Z | Low W | Info N | Needs Validation: M | Rejected: R`
+  followed by a **Targets Tested** line (`local: yes/no, live: yes/no + hostname`).
 - Summarize detected stack, confirmed security findings, `needs_validation` items, CodeRabbit status, UI/UX findings, anything not inspected, report file paths, and remind the user never to commit or share `docs/reports/`.
