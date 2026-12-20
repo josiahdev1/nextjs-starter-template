@@ -120,12 +120,17 @@ If a script does not exist in `package.json`, write "N/A (script not configured)
 ## Git & GitHub Rules
 
 - **Working branch**: `dev`. Always ensure the `dev` branch exists (`git checkout -B dev` or `git switch -c dev` if missing) and do all development there.
-- **Automatic Stage, Commit & Push (`dev` branch)**: After completing every change/ticket and passing all quality gates, always run:
-  ```bash
-  git add .
-  git commit -m "ticket-XX: <short summary>"
-  git push -u origin dev
-  ```
+- **Phased Atomic Commits (`dev` branch)**: Never bundle an entire ticket into one giant `git add .` commit at the end. Commit each logical milestone as you complete it (only staging files relevant to that step), then push to `dev`:
+  1. **Ticket opened**: `chore(ticket-XX): open ticket` (right after creating/updating `tickets/ticket-XX-*.md` to `IN PROGRESS`)
+  2. **Schema / types / deps** *(if applicable)*: `feat(ticket-XX): add types/migration/dependencies`
+  3. **Core logic / API**: `feat(ticket-XX): implement <backend/logic>`
+  4. **UI / components**: `feat(ticket-XX): build <UI/component>`
+  5. **Tests / fixes** *(if applicable)*: `test(ticket-XX): add tests & playwright verification` / `fix(ticket-XX): resolve lint/type/ui issues`
+  6. **Quality gates & ticket close**: After all quality gates pass, update `tickets/ticket-XX-*.md` with real outputs, `Commit SHA` (list final SHA or range), and `Status: COMPLETED`, then commit `docs(ticket-XX): mark completed with verification output`
+  - Push after completing the ticket (or after passing gates):
+    ```bash
+    git push -u origin dev
+    ```
 - Never commit broken code or secrets (`.env.local`, API keys, service-role keys).
 - Never push feature work directly to `main`; all changes are pushed to `dev` and merged into `main` via Pull Request on GitHub.
 - Before opening or merging a PR into `main`, test the merge with `origin/main`:
