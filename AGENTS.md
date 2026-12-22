@@ -1,3 +1,16 @@
+<!-- BEGIN:known-state-reuse-rule -->
+
+## Zero Re-Read Rule: Repo & Database Memory (Read First)
+
+Before scanning files, running discovery searches, or querying Supabase:
+
+1. **Known Repo State First**: Reuse file paths, exports, types, component props, and architecture already established in this conversation, the active ticket, or `AGENTS.md`. Only open the specific target files/line ranges you are actually editing.
+2. **No Full-Repo / Broad Scans**: Never run broad directory walks, `list_dir` across unrelated folders, or full-repo reads when the target path is already known.
+3. **Known Database State First**: Reuse already-verified table names, columns, RLS policies, RPC signatures (e.g. `public.get_admin_database_stats()`), and applied migration versions. Do NOT re-inspect `supabase/migrations/*` or run broad `information_schema` / catalog queries unless adding a migration, fixing a schema-cache/RPC error, or verifying a specific object.
+4. **Targeted Diff & Verify Only**: After edits, check only `git status --short` and the exact tests/typechecks for touched files instead of re-reading unmodified modules.
+
+<!-- END:known-state-reuse-rule -->
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -78,7 +91,7 @@ Tailwind's scale is based on `1 unit = 4px` (0.25rem). Avoid arbitrary pixel bra
 
 > **Always-On Automatic Rule (`.agent/rules/ticket-workflow.md` & `/ticket`)**: Across all AI coding agents (Antigravity, Claude Code via `CLAUDE.md`, Cursor, GitHub Copilot, Codex), ticket creation is **automatic**—the user never needs to paste ticket boilerplate. Skip ticket creation **ONLY** when the user asks a purely read-only question or explicitly says `"no ticket"` / `"read-only"`. Users can also invoke `/ticket <task>` via `.agent/workflows/ticket.md`.
 
-1. **Fast Naming Convention**: List filenames in `tickets/` to determine the next sequential number—do **NOT** open or read past `tickets/ticket-*.md` files. Every ticket lives in root `tickets/` named `tickets/ticket-XX-<kebab-case-slug>.md` and strictly follows `tickets/TEMPLATE.md` (`# [TICKET-XX] <Title>`, metadata block with `Phase / Milestone`, `Status`: `TODO` | `IN PROGRESS` | `COMPLETED`, `Date`, `Commit SHA`, `Branch: dev`, `Author / Assignee`, and sections `1. Context & Objectives` through `5. Notes & Dependencies`).
+1. **Fast Naming Convention**: List filenames in `tickets/` to determine the next sequential number—do **NOT** open or read past `tickets/ticket-*.md` files. Every ticket lives in root `tickets/` named `tickets/ticket-XX-<kebab-case-slug>.md` and strictly follows `tickets/TEMPLATE.md` (`# [TICKET-XX] <Title>`, metadata block with `Phase / Milestone`, `Status`: `TODO` | `IN PROGRESS` | `COMPLETED`, `Date`, `Commit SHA`, `Branch: dev`, `Author: JosiahDev`, `Assignee: <auto-detected AI agent, e.g. Antigravity | Claude Code | Open Code | Codex | Cursor | Windsurf | Cline | Roo Code | GitHub Copilot | Gemini CLI | Aider | Trae>`, and sections `1. Context & Objectives` through `5. Notes & Dependencies`).
 2. **Ticket Before Code (Zero Unapproved Coding)**:
    - **Existing / Provided Ticket**: If the owner already created, named, or pasted a ticket, read that exact ticket, NEVER create a duplicate, set `**Status**: IN PROGRESS`, implement all changes, fill in `Commit SHA` and `4. Verification & Quality Gates` with real command outputs, and set `**Status**: COMPLETED` when done.
    - **New Request Without a Ticket**: If the owner asks for a new feature, UI change, setup, or bug fix without an existing ticket, automatically create the next sequential ticket from `tickets/TEMPLATE.md` FIRST (`**Status**: IN PROGRESS`), and only write code after the ticket file is written.
@@ -122,24 +135,22 @@ If a script does not exist in `package.json`, write "N/A (script not configured)
 - **Working branch**: `dev`. Always ensure the `dev` branch exists (`git checkout -B dev` or `git switch -c dev` if missing) and do all development there.
 - **Phased Atomic Commits (`dev` branch)**: Never bundle an entire ticket into one giant `git add .` commit at the end. Commit each logical milestone as you complete it (only staging files relevant to that step), then push to `dev`:
   1. **Ticket opened**: `chore(ticket-XX): open ticket` (right after creating/updating `tickets/ticket-XX-*.md` to `IN PROGRESS`)
-  2. **Schema / types / deps** *(if applicable)*: `feat(ticket-XX): add types/migration/dependencies`
-  3. **Core logic / API**: `feat(ticket-XX): implement <backend/logic>`
-  4. **UI / components**: `feat(ticket-XX): build <UI/component>`
-  5. **Tests / fixes** *(if applicable)*: `test(ticket-XX): add tests & playwright verification` / `fix(ticket-XX): resolve lint/type/ui issues`
+  2. **Schema / types / deps** _(if applicable)_: `feat(ticket-XX): add types/migration/dependencies`
+  3. **Core logic / backend (`src/`, `scripts/`, `supabase/`, or `src-tauri/`)**: `feat(ticket-XX): implement <backend/logic>`
+  4. **UI / components (`src/app/`, `src/components/`, `ui/`, or `website/`)**: `feat(ticket-XX): build <UI/component>`
+  5. **Tests / fixes** _(if applicable)_: `test(ticket-XX): add tests & verification` / `fix(ticket-XX): resolve build/runtime/ui issues`
   6. **Quality gates & ticket close**: After all quality gates pass, update `tickets/ticket-XX-*.md` with real outputs, `Commit SHA` (list final SHA or range), and `Status: COMPLETED`, then commit `docs(ticket-XX): mark completed with verification output`
-  - Push after completing the ticket (or after passing gates):
+  - Push after each milestone or after completing the ticket / passing gates:
     ```bash
     git push -u origin dev
     ```
-- Never commit broken code or secrets (`.env.local`, API keys, service-role keys).
+- Never commit broken code or secrets (`.env`, `.env.local`, API keys, signing keys, service-role keys, local session data).
 - Never push feature work directly to `main`; all changes are pushed to `dev` and merged into `main` via Pull Request on GitHub.
 - Before opening or merging a PR into `main`, test the merge with `origin/main`:
   ```bash
   git fetch origin main
-  git merge --no-commit --no-ff origin/main
+  git merge --no-commit --no-ff origin/main`
   ```
-  Resolve conflicts on `dev`, re-run all quality gates, then commit and `git push origin dev`. Never push unresolved conflict markers.
-- Open a Pull Request from `dev` to `main` on GitHub. `ci.yml` must pass before merge.
 
 ## Supabase (Optional)
 
@@ -201,27 +212,20 @@ For any ticket that changes UI or behavior, run Playwright against the live app 
 
 ## Agent Skills Router & Conflict Rules (`.agent/skills/`)
 
-> **On-Demand Only**: Do **NOT** auto-read these skills on every ticket. Consult [`.agent/skills/SKILL.md`](./.agent/skills/SKILL.md) (master orchestrator) or the matching `SKILL.md` only when explicitly requested by the user or when debugging a complex/unfamiliar issue in that domain.
+> **On-Demand Only**: Do **NOT** auto-read these skills on every ticket. Consult the matching `SKILL.md` only when explicitly requested by the user or when debugging a complex/unfamiliar issue in that domain.
 
-Skills live in `.agent/skills/` (mirrored to `.claude/skills` via symlink) and are dynamically synced from `https://github.com/josiahdev1/josiah-dev-skills` via `npm run skills:sync` (and automatically via `.github/workflows/update-skills.yml` daily or on `repository_dispatch`). Starter-specific conventions are preserved in [`.agent/skills/NEXTJS_STARTER_OVERRIDES.md`](./.agent/skills/NEXTJS_STARTER_OVERRIDES.md) and this `AGENTS.md`. Local audit reports (`docs/reports/`) are git-ignored.
+Skills live in `.agent/skills/<name>/SKILL.md` and are the **source of truth** for their topic. This section only says **which skill to read** and **how to settle conflicts**. It intentionally does not repeat skill content, so never copy skill rules into this file.
 
 ### 1. Which skill to read (when needed on demand)
 
-| Skill                              | Read it on demand for                                                                                                                                    |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SKILL.md` (root orchestrator)     | Master router across all bundled skills, Run A / Run B audit workflows, and multi-domain tasks (alongside `.agent/rules/ticket-workflow.md` & `/ticket`) |
-| `josiah-audit` (`/josiah-audit`)   | One-command Run A full-stack & security audit (`v3.1.1`): read-only on source code, writes `docs/reports/`                                               |
-| `josiah-fix` (`/josiah-fix`)       | One-command Run B security remediation & re-verification (`v3.1.1`): fixes only confirmed Run A findings on a dedicated branch                           |
-| `frontend-design`                  | Complex `.tsx` UI components, layouts, card grids, forms, or dashboards (`shadcn/ui` First Rule)                                                         |
-| `engineering-skills`               | Architecture (RSC, Server Actions, Route Handlers), data modeling, caching, background jobs, CI/CD and deployment, performance, testing, code review     |
-| `web-backend-engineering`          | REST/GraphQL/RPC API design, auth, rate limiting, queues, observability, and backend reliability                                                         |
-| `mobile-engineering`               | Cross-platform mobile UX, offline sync, native performance, and release engineering (if adding mobile clients)                                           |
-| `supabase`                         | Complex Supabase tasks: Auth, RLS, Storage, Realtime, Edge Functions, migrations, CLI, MCP, debugging                                                    |
-| `supabase-postgres-best-practices` | Complex Postgres design: tables, types, migrations, indexes, RLS policies, functions, triggers, queries, slow-query diagnosis                            |
-| `supabase-realtime-data`           | Building live-update features (Realtime subscriptions, live dashboards, presence). **Patterns only** (see 3.5)                                           |
-| `security-audit`                   | Security questions, reviews of auth, RLS, API routes, uploads, secrets, dependencies, or any request to audit or pen-test                                |
-| `github-writing-templates`         | High-signal GitHub PR descriptions, issue templates, release notes, and changelogs                                                                       |
-| `github-stacked-prs`               | Splitting large changes into clean, reviewable stacked pull requests                                                                                     |
+| Skill                              | Read it on demand for                                                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend-design`                  | Complex `.tsx` UI components, layouts, card grids, forms, or dashboards (`shadcn/ui` First Rule)                                                     |
+| `supabase`                         | Complex Supabase tasks: Auth, RLS, Storage, Realtime, Edge Functions, migrations, CLI, MCP, debugging                                                |
+| `supabase-postgres-best-practices` | Complex Postgres design: tables, types, migrations, indexes, RLS policies, functions, triggers, queries, slow-query diagnosis                        |
+| `supabase-realtime-data`           | Building live-update features (Realtime subscriptions, live dashboards, presence). **Patterns only** (see 3.5)                                       |
+| `security-audit`                   | Security questions, reviews of auth, RLS, API routes, uploads, secrets, dependencies, or any request to audit or pen-test                            |
+| `engineering-skills`               | Architecture (RSC, Server Actions, Route Handlers), data modeling, caching, background jobs, CI/CD and deployment, performance, testing, code review |
 
 - Read only the relevant `SKILL.md` and the specific reference file it points to. Do not bulk-read an entire skill folder.
 - In `5. Notes & Dependencies` of the active ticket, list any skills read (or `None`).
