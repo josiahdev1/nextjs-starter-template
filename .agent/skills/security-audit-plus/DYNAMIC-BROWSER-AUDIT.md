@@ -1,17 +1,19 @@
-# Dynamic Localhost Security & Regression Audit (Chrome DevTools MCP + Playwright)
+# Dynamic Dual-Target Security & Regression Audit (Chrome DevTools MCP + Playwright)
 
 > - **Related upstream files:** [../security-audit/VALIDATION-AND-REPORTING.md](../security-audit/VALIDATION-AND-REPORTING.md), [../security-audit/WEB-PROTOCOL-AND-AUTH.md](../security-audit/WEB-PROTOCOL-AND-AUTH.md), [../security-audit/CLIENT-SIDE.md](../security-audit/CLIENT-SIDE.md)
-> - **Gap filled:** Adds an opt-in, live **localhost** dynamic security, CRUD regression, and Chrome DevTools MCP verification workflow (`chrome-devtools`, `cookie-debugging`, `a11y-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`) + multi-role Playwright isolated contexts to resolve static `needs_validation` items into proven `confirmed` or `rejected` findings.
+> - **Related delta file:** [AUTHORIZED-DUAL-TARGET-PENTEST.md](AUTHORIZED-DUAL-TARGET-PENTEST.md)
+> - **Gap filled:** Adds an opt-in, live **local** (`http://127.0.0.1:<port>` / `http://localhost:<port>`) and **owner-authorized live** dynamic security, CRUD regression, and Chrome DevTools MCP verification workflow (`chrome-devtools`, `cookie-debugging`, `a11y-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`) + multi-role Playwright isolated contexts to resolve static `needs_validation` items into proven `confirmed` or `rejected` findings.
 > - **Origin:** `custom — not from Cloudflare/CodeRabbit`
 
-Static analysis catches code patterns, but **live runtime controls and behavioral regressions** (actual `Set-Cookie` flags, response headers, CORS, multi-role RBAC enforcement, client-side redirect illusions, broken CRUD flows, slow LCP, and SPA memory leaks) can only be proven against a running local instance.
+Static analysis catches code patterns, but **live runtime controls and behavioral regressions** (actual `Set-Cookie` flags, response headers, CORS, multi-role RBAC/IDOR enforcement, client-side redirect illusions, broken CRUD flows, slow LCP, and SPA memory leaks) can only be proven against a running instance.
 
 ---
 
 ## Strict Safety Boundary & Browser Mode (Mandatory)
 
-- **Opt-In & Localhost Only:** Run ONLY when the user explicitly approves testing against a local loopback URL (`http://localhost:<port>` or `http://127.0.0.1:<port>`).
-- **Dummy Accounts Only:** Use seeded/local test credentials only (e.g., `user-a@example.test`, `user-b@example.test`, `staff@example.test`, `admin@example.test`). **NEVER** probe production, staging, external services, or real user data.
+- **Dual-Target Mode (`local` + Owner-Authorized `live`):**
+  - **`local` (`http://localhost:<port>` or `http://127.0.0.1:<port>`):** Runs with dummy/seeded test credentials only (`user-a@example.test`, `user-b@example.test`, `staff@example.test`, `admin@example.test`), zero destructive SQL, and `0 leftover DB rows` after teardown.
+  - **`live` (Owner-Authorized Production/Staging URL):** Requires explicit user ownership/authorization confirmation recorded in `docs/reports/run-metadata.json` BEFORE any probe runs ([AUTHORIZED-DUAL-TARGET-PENTEST.md](AUTHORIZED-DUAL-TARGET-PENTEST.md)). Strictly read-only or single-request non-destructive boundary probes only, throttled with `429` backoff, scope-locked to confirmed hosts/paths, and **never** mutating production data or flooding accounts.
 - **Browser Visibility Choice (Ask Before Launching):**
   - **Headed (Visible Chrome — Recommended for Interactive Debugging):** Uses **Chrome DevTools MCP** (`/chrome-devtools`) and/or Playwright `--headed` (`headless: false`) so the user can watch every login, click, cookie, and network request live — and can sign in once manually in the visible Chrome window if OAuth/MFA is required.
   - **Headless (Fast CI / Automated):** Runs non-interactively in the background.
