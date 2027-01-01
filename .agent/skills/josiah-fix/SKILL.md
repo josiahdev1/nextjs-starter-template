@@ -56,6 +56,7 @@ The user invoked `/josiah-fix` specifically so they do **not** have to type `/ch
 
 ### 4. Verify Honestly
 - Re-run lint, typecheck, tests, and build and compare against the baseline. Never disable lint rules, loosen `tsconfig`, skip tests, or delete tests to get green. Report pre-existing and unfixable failures as they are.
+- If `launchgate` is locally installed or built (see `<skills-dir>/launchgate/SKILL.md`), re-run `launchgate scan <this-project>` (or `node <launchgate-dir>/dist/cli.js scan <this-project>`) to verify confirmed findings are cleared with zero regressions.
 - If local or live dynamic testing is approved, re-run verification — `local` against `http://127.0.0.1:<port>`, `live` only via non-destructive boundary probes against the authorized URL — using dummy test accounts (**never** production data) in **Headed** (visible Chrome via Chrome DevTools + Playwright `--headed` / `headless: false`) or **Headless** mode (single-agent or parallel Swarm workers) so the user can watch logins and verify every fixed security finding, CRUD/RBAC regression (`0 leftover DB rows`), cookies, a11y, LCP, and SPA heap memory.
 
 ### 5. Summary, Quality Gates & Handoff

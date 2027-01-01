@@ -44,7 +44,7 @@ The user invoked `/josiah-audit` specifically so they do **not** have to type `/
 ### 2. Security Audit (Offline Static + Dual-Target `local` / Owner-Authorized `live`)
 Follow this exact order:
 1. **Threat Model:** Use `<skills-dir>/security-audit-plus/GAP-MATRIX.md`, `THREAT-MODEL-AND-ATTACK-SURFACE.md`, and `AUTHORIZED-DUAL-TARGET-PENTEST.md`.
-2. **Read-Only Static Scan:** Run `node <skills-dir>/security-audit/engine-scanner.cjs <this-project>`.
+2. **Read-Only Static Scan:** Run `node <skills-dir>/security-audit/engine-scanner.cjs <this-project>`. If `launchgate` is locally installed or built (see `<skills-dir>/launchgate/SKILL.md`), also run `launchgate scan <this-project> --format json` (or `node <launchgate-dir>/dist/cli.js scan <this-project> --format json`) read-only alongside it, and verify every hit against actual source code before marking it `confirmed`.
 3. **Cloudflare 6-Phase Audit:** Follow `<skills-dir>/security-audit/SKILL.md` in chunks by area, tracking progress in `docs/reports/coverage-ledger.json` (one module alongside route-tier, Supabase, GitHub/history, and app-surface checks).
 4. **Delta Passes (`<skills-dir>/security-audit-plus/`):**
    - Variant sweep (`VARIANT-ANALYSIS.md`)
